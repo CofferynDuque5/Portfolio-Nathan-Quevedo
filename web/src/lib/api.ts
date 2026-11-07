@@ -1,5 +1,6 @@
 import { Post, PostLink, PostSummary, Project, ProjectLink, ProjectSummary, SiteContent } from './types';
 import { fallbackContent } from './fallback';
+import { isProfileUrl } from './utils';
 import { DEFAULT_LOCALE, Locale } from '@/i18n/config';
 
 /** `?lang=xx` para pedir el contenido traducido (el español no lo necesita). */
@@ -45,7 +46,13 @@ export async function getSiteContent(locale?: Locale): Promise<SiteContent> {
     });
     if (!res.ok) throw new Error(`API respondió ${res.status}`);
     const data = (await res.json()) as SiteContent;
-    return { ...fallbackContent, ...data, settings: { ...fallbackContent.settings, ...data.settings } };
+    return {
+      ...fallbackContent,
+      ...data,
+      // Las redes que aún no apuntan a un perfil no se muestran.
+      socialLinks: (data.socialLinks ?? []).filter((l) => isProfileUrl(l.url)),
+      settings: { ...fallbackContent.settings, ...data.settings },
+    };
   } catch {
     return fallbackContent;
   }

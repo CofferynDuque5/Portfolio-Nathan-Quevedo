@@ -228,6 +228,8 @@ export interface SiteContent {
   socialLinks: SocialLink[];
   contactInfo: ContactInfo[];
   projects: ProjectSummary[];
+  /** Hay artículos publicados en el blog (si no, el menú no lo enlaza). */
+  hasPosts?: boolean;
   testimonials: Testimonial[];
   settings: Record<string, string>;
 }

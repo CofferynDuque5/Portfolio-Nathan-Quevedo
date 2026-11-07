@@ -70,6 +70,9 @@ describe('app completa', { skip: TEST_DB_URL ? false : 'define TEST_DATABASE_URL
       assert.equal(body.settings.tagline, 'Servicios y Licencias Digitales Premium');
       assert.equal(body.services.length, 10);
       assert.equal(body.services.find((s: any) => s.slug === 'windows').title, 'Licencias Microsoft Windows');
+      // Sin artículos publicados el menú no enlaza el blog.
+      assert.equal(body.hasPosts, false);
+      assert.match(body.contactInfo.find((c: any) => c.type === 'hours').value, /hora de Venezuela, UTC-4/);
     });
 
     test('con ?lang=en se sirve la traducción, también de la categoría incluida', async () => {
@@ -358,6 +361,7 @@ describe('app completa', { skip: TEST_DB_URL ? false : 'define TEST_DATABASE_URL
       assert.equal(list.body.data[0].content, undefined);
       const one = await api('/public/posts/como-elegir-una-vpn');
       assert.equal(one.body.data.content, content);
+      assert.equal((await api('/public/content')).body.hasPosts, true);
     });
 
     test('la página del artículo: Markdown seguro, índice, SEO y datos estructurados', async () => {
@@ -513,6 +517,26 @@ describe('app completa', { skip: TEST_DB_URL ? false : 'define TEST_DATABASE_URL
       assert.equal(en.find((c: { type: string }) => c.type === 'email').label, 'Email');
     });
 
+    test('evaluación de uso: sin enlaces vacíos y con pedido por plataforma', async () => {
+      const home = await page('/');
+      // Las redes del contenido base no llevan a un perfil: no se muestran.
+      assert.ok(!home.html.includes('href="https://instagram.com/"'));
+      // Sin proyectos ni artículos publicados, el menú no los enlaza.
+      assert.ok(!/<a[^>]*href="\/blog"/.test(home.html));
+      assert.ok(home.html.includes('aria-label="Pedir Netflix"'));
+      assert.ok(home.html.includes('href="#contenido"'));
+      // El formulario y las preguntas frecuentes viven en /contacto.
+      assert.ok(!home.html.includes('id="faq"'));
+      const services = await page('/servicios');
+      assert.ok(services.html.includes('12 plataformas'));
+      assert.ok(!services.html.includes('id="proceso"'));
+      const contact = await page('/contacto');
+      assert.ok(contact.html.includes('"@type":"FAQPage"'));
+      const missing = await page('/no-existe');
+      assert.equal(missing.status, 404);
+      assert.ok(missing.html.includes('href="#contenido"'), 'la 404 tiene el menú del sitio');
+    });
+
     test('la portada es corta, en primera persona y sin enlace al panel', async () => {
       const home = await page('/');
       const licenses = (await api('/public/licenses')).body.data.length;
@@ -533,7 +557,7 @@ describe('app completa', { skip: TEST_DB_URL ? false : 'define TEST_DATABASE_URL
       for (const [path, text] of [
         ['/en/services', 'Streaming, software and support, guaranteed'],
         ['/en/about', 'How I can help you'],
-        ['/en/contact', 'Let&#x27;s talk about your project'],
+        ['/en/contact', 'What do you need activated?'],
         ['/en/projects', 'Projects that speak for themselves'],
       ]) {
         const res = await page(path);

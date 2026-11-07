@@ -24,7 +24,7 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
 const { seedTranslations, pruneTranslations, translateRecords } = require('./seed-translations.cjs');
-const { applyCopyUpdates, addContactEmail, CONTACT_EMAIL } = require('./copy-updates.cjs');
+const { applyCopyUpdates, addContactEmail, CONTACT_EMAIL, UX_REVIEW } = require('./copy-updates.cjs');
 const { PLATFORMS, LICENSES, LOGOS, platformData, licenseData, applyBrandUpdates } = require('./brands.cjs');
 
 /** Marca en `_app_migrations` de la traducción inicial al inglés (se hace una vez). */
@@ -35,6 +35,7 @@ const FIRST_PERSON_MARK = 'seed:first-person-v1';
 const BRANDS_MARK = 'seed:brand-logos-v1';
 /** Marca del correo de contacto (una vez). */
 const EMAIL_MARK = 'seed:contact-email-v1';
+const UX_REVIEW_MARK = 'seed:ux-review-v1';
 
 /** Parsea la DATABASE_URL en sus partes. */
 function parseDbUrl(dbUrl) {
@@ -487,7 +488,7 @@ async function seedContent(prisma, log = console.log) {
     data: [
       { label: 'WhatsApp', value: '+58 4225200631', icon: 'Phone', type: 'whatsapp', order: 0, active: true },
       { ...CONTACT_EMAIL, order: 1, active: true },
-      { label: 'Horario', value: 'Lun a Sáb, 9:00 - 20:00', icon: 'Clock', type: 'hours', order: 2, active: true },
+      { label: 'Horario', value: 'Lun a Sáb, 9:00 - 20:00 (hora de Venezuela, UTC-4)', icon: 'Clock', type: 'hours', order: 2, active: true },
     ],
   });
   log('   ✓ Información de contacto');
@@ -602,6 +603,14 @@ async function contactEmailOnce(prisma, log = console.log) {
   await markDone(prisma, EMAIL_MARK);
 }
 
+/** Textos de la evaluación de experiencia de uso, una sola vez (ver copy-updates.cjs). */
+async function uxReviewOnce(prisma, log = console.log) {
+  const rows = await prisma.$queryRawUnsafe('SELECT `name` FROM `_app_migrations` WHERE `name` = ?', UX_REVIEW_MARK);
+  if (rows.length) return;
+  await applyCopyUpdates(prisma, log, UX_REVIEW, 'actualizados (evaluación de experiencia de uso)');
+  await markDone(prisma, UX_REVIEW_MARK);
+}
+
 /** ¿La base de datos necesita preparación (no hay tablas o no hay admin)? */
 async function needsSetup(prisma) {
   try {
@@ -638,6 +647,7 @@ async function autoBootstrap(log = console.log) {
     await copyUpdatesOnce(prisma, log);
     await brandUpdatesOnce(prisma, log);
     await contactEmailOnce(prisma, log);
+    await uxReviewOnce(prisma, log);
     await seedTranslationsOnce(prisma, log);
     return { ok: true, action };
   } catch (e) {

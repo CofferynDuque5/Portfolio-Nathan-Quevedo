@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { Service } from '@/lib/types';
 import ServiceCard from './ServiceCard';
 import { getI18n } from '@/i18n';
+import { showFeaturedBadges } from '@/lib/utils';
 
 /** Servicios que caben en la home: destacados primero, luego el orden del panel. */
 export function pickHomeServices(services: Service[], limit = HOME_SERVICES): Service[] {
@@ -20,7 +21,7 @@ export default async function Services({ services, whatsapp }: { services: Servi
   const t = dict.services;
 
   return (
-    <section id="servicios" className="py-20 sm:py-28">
+    <section id="servicios" className="scroll-mt-16 py-16 sm:py-20">
       <div className="container-x">
         <div className="mx-auto max-w-2xl text-center">
           <span className="eyebrow">{t.eyebrow}</span>
@@ -32,7 +33,7 @@ export default async function Services({ services, whatsapp }: { services: Servi
 
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((s, i) => (
-            <ServiceCard key={s.id} s={s} i={i} whatsapp={whatsapp} />
+            <ServiceCard key={s.id} s={s} i={i} whatsapp={whatsapp} showFeatured={showFeaturedBadges(services)} />
           ))}
         </div>
 

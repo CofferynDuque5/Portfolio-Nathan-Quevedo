@@ -26,7 +26,7 @@ export default async function About({
   const stats = STATS.map((st) => ({ ...st, label: t.stats[st.key], value: settings[st.key] ?? st.fallback })).filter((st) => st.value.trim());
 
   return (
-    <section id="sobre" className="py-20 sm:py-28">
+    <section id="sobre" className="py-16 sm:py-20">
       <div className="container-x grid items-center gap-12 lg:grid-cols-2">
         <Reveal>
           <span className="eyebrow">{t.eyebrow}</span>

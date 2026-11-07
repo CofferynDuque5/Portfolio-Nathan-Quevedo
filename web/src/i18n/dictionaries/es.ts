@@ -13,6 +13,7 @@ export const es = {
     faq: 'FAQ',
     contact: 'Contactar',
     menu: 'Menú',
+    skipToContent: 'Saltar al contenido',
     language: 'Idioma',
   },
   footer: {
@@ -49,6 +50,7 @@ export const es = {
     quote: 'Hola, me gustaría solicitar una cotización.',
     service: (name: string) => `Hola, me interesa el servicio: ${name}`,
     license: (name: string) => `Hola, me interesa la licencia de ${name}`,
+    platform: (name: string) => `Hola, quiero pedir ${name}.`,
     project: (title: string) => `Hola, vi el proyecto "${title}" y me gustaría cotizar algo similar.`,
     post: (title: string) => `Hola, leí el artículo "${title}" y tengo una consulta.`,
   },
@@ -79,6 +81,8 @@ export const es = {
     eyebrow: 'Streaming premium',
     title: 'Las mejores plataformas de entretenimiento',
     lead: 'Suscripciones premium con activación inmediata y garantía.',
+    order: (name: string) => `Pedir ${name}`,
+    orderShort: 'Pedir',
   },
   licenses: {
     eyebrow: 'Licencias originales',
@@ -106,7 +110,7 @@ export const es = {
   },
   contact: {
     eyebrow: 'Contacto',
-    title: 'Hablemos de tu proyecto',
+    title: '¿Qué necesitas activar?',
     lead: 'Cuéntame qué necesitas y te responderé lo antes posible.',
     whatsappButton: 'Escribir por WhatsApp',
     name: 'Nombre',
@@ -212,6 +216,8 @@ export const es = {
       categoriesLabel: 'Categorías de servicios',
       others: 'Otros servicios',
       count: (n: number) => `${n} ${n === 1 ? 'servicio' : 'servicios'}`,
+      platformsCount: (n: number) => `${n} ${n === 1 ? 'plataforma' : 'plataformas'}`,
+      licensesCount: (n: number) => `${n} ${n === 1 ? 'licencia' : 'licencias'}`,
       ctaTitle: '¿No ves lo que buscas?',
       ctaText: 'Escríbeme y te preparo una cotización a medida, sin compromiso.',
     },
@@ -250,6 +256,7 @@ export const es = {
     title: 'Página no encontrada',
     text: 'La página que buscas no existe o fue movida.',
     back: 'Volver al inicio',
+    explore: 'O sigue por aquí:',
   },
 };
 

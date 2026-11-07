@@ -7,14 +7,20 @@ export default async function Footer({
   siteName,
   tagline,
   social,
+  hasProjects = false,
+  hasPosts = false,
 }: {
   siteName: string;
   tagline?: string;
   social: SocialLink[];
+  hasProjects?: boolean;
+  hasPosts?: boolean;
 }) {
   const year = 2026;
   const { t: dict, href } = await getI18n();
   const t = dict.footer;
+  // En el móvil cada enlace ocupa 44 px de alto para tocarlo con el dedo.
+  const link = 'inline-flex min-h-11 items-center hover:text-brand-600 sm:min-h-0';
 
   return (
     <footer className="border-t border-slate-200/60 bg-slate-50 py-14 dark:border-white/10 dark:bg-white/[0.02]">
@@ -30,6 +36,7 @@ export default async function Footer({
             <p className="mt-3 max-w-sm text-sm text-slate-500 dark:text-slate-400">
               {tagline || t.defaultTagline}
             </p>
+            {social.length > 0 && (
             <div className="mt-5 flex gap-3">
               {social.map((s) => (
                 <a
@@ -44,26 +51,27 @@ export default async function Footer({
                 </a>
               ))}
             </div>
+            )}
           </div>
 
           <div>
             <h2 className="text-sm font-semibold">{t.links}</h2>
-            <ul className="mt-4 space-y-2 text-sm text-slate-500 dark:text-slate-400">
-              <li><a href={href("/servicios")} className="hover:text-brand-600">{t.services}</a></li>
-              <li><a href={href("/proyectos")} className="hover:text-brand-600">{t.projects}</a></li>
-              <li><a href={href("/blog")} className="hover:text-brand-600">{t.blog}</a></li>
-              <li><a href={href("/sobre-mi")} className="hover:text-brand-600">{t.about}</a></li>
-              <li><a href={href("/servicios#licencias")} className="hover:text-brand-600">{t.licenses}</a></li>
-              <li><a href={href("/sobre-mi#proceso")} className="hover:text-brand-600">{t.process}</a></li>
-              <li><a href={href("/contacto#faq")} className="hover:text-brand-600">{t.faq}</a></li>
+            <ul className="mt-3 text-sm text-slate-500 sm:mt-4 sm:space-y-2 dark:text-slate-400">
+              <li><a href={href('/servicios')} className={link}>{t.services}</a></li>
+              {hasProjects && <li><a href={href('/proyectos')} className={link}>{t.projects}</a></li>}
+              {hasPosts && <li><a href={href('/blog')} className={link}>{t.blog}</a></li>}
+              <li><a href={href('/sobre-mi')} className={link}>{t.about}</a></li>
+              <li><a href={href('/servicios#licencias')} className={link}>{t.licenses}</a></li>
+              <li><a href={href('/sobre-mi#proceso')} className={link}>{t.process}</a></li>
+              <li><a href={href('/contacto#faq')} className={link}>{t.faq}</a></li>
             </ul>
           </div>
 
           <div>
             <h2 className="text-sm font-semibold">{t.contact}</h2>
-            <ul className="mt-4 space-y-2 text-sm text-slate-500 dark:text-slate-400">
-              <li><a href={href("/contacto")} className="hover:text-brand-600">{t.contactForm}</a></li>
-              <li><PrivacyPreferencesButton className="hover:text-brand-600" /></li>
+            <ul className="mt-3 text-sm text-slate-500 sm:mt-4 sm:space-y-2 dark:text-slate-400">
+              <li><a href={href('/contacto')} className={link}>{t.contactForm}</a></li>
+              <li><PrivacyPreferencesButton className={link} /></li>
             </ul>
           </div>
         </div>

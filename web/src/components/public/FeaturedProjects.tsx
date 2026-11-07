@@ -12,7 +12,7 @@ export default async function FeaturedProjects({ projects }: { projects: Project
   const { t, href } = await getI18n();
 
   return (
-    <section id="proyectos" className="py-20 sm:py-28">
+    <section id="proyectos" className="py-16 sm:py-20">
       <div className="container-x">
         <Reveal className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">

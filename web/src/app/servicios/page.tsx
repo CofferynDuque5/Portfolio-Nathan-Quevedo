@@ -6,9 +6,9 @@ import { Category, Service } from '@/lib/types';
 import PageShell from '@/components/public/PageShell';
 import PageHeader from '@/components/public/PageHeader';
 import ServiceCard from '@/components/public/ServiceCard';
-import Platforms from '@/components/public/Platforms';
-import Licenses from '@/components/public/Licenses';
-import Process from '@/components/public/Process';
+import Platforms, { PlatformGrid } from '@/components/public/Platforms';
+import Licenses, { LicenseGrid } from '@/components/public/Licenses';
+import { showFeaturedBadges } from '@/lib/utils';
 import QuoteCTA from '@/components/public/QuoteCTA';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,6 +33,17 @@ export default async function ServicesPage() {
   const s = content.settings;
   const groups = groupByCategory(content.services, content.categories);
   const t = dict.pages.services;
+  const badges = showFeaturedBadges(content.services);
+  // Las categorías Streaming y Licencias muestran el catálogo concreto
+  // (cada plataforma o licencia con su botón de pedido) en vez de las
+  // tarjetas generales del servicio, para no repetir lo mismo dos veces.
+  const catalog = (slug?: string) =>
+    slug === 'streaming' && content.platforms.length
+      ? 'platforms'
+      : slug === 'licencias' && content.licenses.length
+        ? 'licenses'
+        : null;
+  const slugs = new Set(groups.map((g) => g.category?.slug));
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -75,8 +86,8 @@ export default async function ServicesPage() {
         )}
       </PageHeader>
 
-      {/* Streaming primero: es la línea principal del negocio. */}
-      <Platforms platforms={content.platforms} />
+      {/* Sin categoría Streaming, las plataformas van en su propia sección. */}
+      {!slugs.has('streaming') && <Platforms platforms={content.platforms} whatsapp={s.whatsapp} />}
 
       <div className="space-y-16 sm:space-y-20">
         {groups.map((g) => (
@@ -96,23 +107,39 @@ export default async function ServicesPage() {
                   <p className="mt-3 max-w-sm text-slate-500 dark:text-slate-400">{g.category.description}</p>
                 )}
                 <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
-                  {t.count(g.items.length)}
+                  {catalog(g.category?.slug) === 'platforms'
+                    ? t.platformsCount(content.platforms.length)
+                    : catalog(g.category?.slug) === 'licenses'
+                      ? t.licensesCount(content.licenses.length)
+                      : t.count(g.items.length)}
                 </p>
               </div>
             </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:col-span-8">
-              {g.items.map((svc, i) => (
-                <ServiceCard key={svc.id} s={svc} i={i} whatsapp={s.whatsapp} />
-              ))}
+            <div className="lg:col-span-8">
+              {catalog(g.category?.slug) === 'platforms' ? (
+                // Ancla del enlace "Streaming" del menú.
+                <div id="plataformas" className="scroll-mt-24">
+                  <PlatformGrid platforms={content.platforms} whatsapp={s.whatsapp} />
+                </div>
+              ) : catalog(g.category?.slug) === 'licenses' ? (
+                <LicenseGrid licenses={content.licenses} whatsapp={s.whatsapp} />
+              ) : (
+                <div className="grid gap-6 sm:grid-cols-2">
+                  {g.items.map((svc, i) => (
+                    <ServiceCard key={svc.id} s={svc} i={i} whatsapp={s.whatsapp} showFeatured={badges} />
+                  ))}
+                </div>
+              )}
             </div>
           </section>
         ))}
       </div>
 
-      <div className="mt-20 sm:mt-28">
-        <Licenses licenses={content.licenses} whatsapp={s.whatsapp} />
-        <Process title={s.processTitle || dict.process.defaultTitle} />
-      </div>
+      {!slugs.has('licencias') && (
+        <div className="mt-16 sm:mt-20">
+          <Licenses licenses={content.licenses} whatsapp={s.whatsapp} />
+        </div>
+      )}
 
       <QuoteCTA
         title={t.ctaTitle}

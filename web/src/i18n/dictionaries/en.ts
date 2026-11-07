@@ -11,6 +11,7 @@ export const en: Dictionary = {
     faq: 'FAQ',
     contact: 'Contact',
     menu: 'Menu',
+    skipToContent: 'Skip to content',
     language: 'Language',
   },
   footer: {
@@ -47,6 +48,7 @@ export const en: Dictionary = {
     quote: "Hi, I'd like to request a quote.",
     service: (name: string) => `Hi, I'm interested in the service: ${name}`,
     license: (name: string) => `Hi, I'm interested in the ${name} license`,
+    platform: (name: string) => `Hi, I'd like to order ${name}.`,
     project: (title: string) => `Hi, I saw the project "${title}" and I'd like a quote for something similar.`,
     post: (title: string) => `Hi, I read the article "${title}" and I have a question.`,
   },
@@ -77,6 +79,8 @@ export const en: Dictionary = {
     eyebrow: 'Premium streaming',
     title: 'The best entertainment platforms',
     lead: 'Premium subscriptions with instant activation and a guarantee.',
+    order: (name: string) => `Order ${name}`,
+    orderShort: 'Order',
   },
   licenses: {
     eyebrow: 'Genuine licenses',
@@ -104,7 +108,7 @@ export const en: Dictionary = {
   },
   contact: {
     eyebrow: 'Contact',
-    title: "Let's talk about your project",
+    title: 'What do you need activated?',
     lead: "Tell me what you need and I'll get back to you as soon as possible.",
     whatsappButton: 'Message on WhatsApp',
     name: 'Name',
@@ -210,6 +214,8 @@ export const en: Dictionary = {
       categoriesLabel: 'Service categories',
       others: 'Other services',
       count: (n: number) => `${n} ${n === 1 ? 'service' : 'services'}`,
+      platformsCount: (n: number) => `${n} ${n === 1 ? 'platform' : 'platforms'}`,
+      licensesCount: (n: number) => `${n} ${n === 1 ? 'license' : 'licenses'}`,
       ctaTitle: "Can't find what you're looking for?",
       ctaText: "Message me and I'll prepare a tailored quote, no strings attached.",
     },
@@ -248,5 +254,6 @@ export const en: Dictionary = {
     title: 'Page not found',
     text: "The page you're looking for doesn't exist or has moved.",
     back: 'Back to home',
+    explore: 'Or try one of these:',
   },
 };

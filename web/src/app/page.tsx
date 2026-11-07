@@ -7,14 +7,12 @@ import Services from '@/components/public/Services';
 import FeaturedProjects from '@/components/public/FeaturedProjects';
 import Platforms from '@/components/public/Platforms';
 import Licenses from '@/components/public/Licenses';
-import Process from '@/components/public/Process';
 import LogosMarquee from '@/components/public/LogosMarquee';
 import BannerCTA from '@/components/public/BannerCTA';
-import Faq from '@/components/public/Faq';
 import Testimonials from '@/components/public/Testimonials';
-import Contact from '@/components/public/Contact';
 import Footer from '@/components/public/Footer';
 import FloatingWhatsApp from '@/components/public/FloatingWhatsApp';
+import { menuFlags } from '@/components/public/PageShell';
 import { getI18n } from '@/i18n';
 
 export default async function HomePage() {
@@ -40,18 +38,6 @@ export default async function HomePage() {
     })),
   };
 
-  const faqLd =
-    content.faqs.length > 0
-      ? {
-          '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          mainEntity: content.faqs.map((f) => ({
-            '@type': 'Question',
-            name: f.question,
-            acceptedAnswer: { '@type': 'Answer', text: f.answer },
-          })),
-        }
-      : null;
 
   return (
     <>
@@ -59,15 +45,11 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
       />
-      {faqLd && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: jsonLdHtml(faqLd) }}
-        />
-      )}
 
-      <Navbar siteName={siteName} />
-      <main>
+      <Navbar siteName={siteName} {...menuFlags(content)} />
+      {/* La home presenta la oferta; el proceso vive en /sobre-mi y las
+          preguntas frecuentes y el formulario, en /contacto. */}
+      <main id="contenido" tabIndex={-1} className="outline-none">
         <Hero slides={content.heroSlides} tagline={s.tagline} />
         <LogosMarquee logos={content.logos} />
         <About title={s.aboutTitle || t.about.titleFor(siteName)} text={s.aboutText || ''} settings={s} />
@@ -79,14 +61,11 @@ export default async function HomePage() {
           title={t.testimonials.title}
           ratingLabel={t.testimonials.rating}
         />
-        <Platforms platforms={content.platforms} />
+        <Platforms platforms={content.platforms} whatsapp={s.whatsapp} />
         <Licenses licenses={content.licenses} whatsapp={s.whatsapp} limit={6} />
-        <Process title={s.processTitle || t.process.defaultTitle} />
         <BannerCTA banner={content.banners[0]} />
-        <Faq faqs={content.faqs} />
-        <Contact info={content.contactInfo} />
       </main>
-      <Footer siteName={siteName} tagline={s.tagline} social={content.socialLinks} />
+      <Footer siteName={siteName} tagline={s.tagline} social={content.socialLinks} {...menuFlags(content)} />
       <FloatingWhatsApp phone={s.whatsapp} />
     </>
   );

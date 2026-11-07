@@ -8,7 +8,7 @@ export default async function Process({ title }: { title: string }) {
   const t = (await getT()).process;
   const steps = t.steps.map((st, i) => ({ ...st, icon: ICONS[i] ?? MessageSquare }));
   return (
-    <section id="proceso" className="py-20 sm:py-28">
+    <section id="proceso" className="py-16 sm:py-20">
       <div className="container-x">
         <div className="mx-auto max-w-2xl text-center">
           <span className="eyebrow">{t.eyebrow}</span>

@@ -11,7 +11,7 @@ export default function Faq({ faqs }: { faqs: FaqType[] }) {
   if (!faqs.length) return null;
 
   return (
-    <section id="faq" className="py-20 sm:py-28">
+    <section id="faq" className="py-16 sm:py-20">
       <div className="container-x max-w-3xl">
         <div className="text-center">
           <span className="eyebrow">{t.faq.eyebrow}</span>

@@ -3,6 +3,7 @@
 import { ArrowRight, ShieldCheck, Zap, BadgeCheck } from 'lucide-react';
 import { HeroSlide } from '@/lib/types';
 import { useI18n } from '@/i18n/client';
+import { sectionLink } from '@/lib/utils';
 
 export default function Hero({ slides, tagline }: { slides: HeroSlide[]; tagline?: string }) {
   const { t, href } = useI18n();
@@ -45,7 +46,7 @@ export default function Hero({ slides, tagline }: { slides: HeroSlide[]; tagline
           <div
             className="animate-fade-in-up [animation-delay:250ms] mt-9 flex flex-wrap items-center justify-center gap-3"
           >
-            <a href={href(slide.ctaLink || '#contacto')} className="btn-primary">
+            <a href={href(sectionLink(slide.ctaLink || '#contacto'))} className="btn-primary">
               {slide.ctaText || t.common.contact} <ArrowRight size={16} />
             </a>
             <a href="#servicios" className="btn-ghost">

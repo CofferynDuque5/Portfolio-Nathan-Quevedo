@@ -151,7 +151,7 @@ const faqs = [
 
 const contactInfo = {
   email: { label: ['Correo', 'Email'] },
-  hours: { label: ['Horario', 'Hours'], value: ['Lun a Sáb, 9:00 - 20:00', 'Mon to Sat, 9:00 - 20:00'] },
+  hours: { label: ['Horario', 'Hours'], value: ['Lun a Sáb, 9:00 - 20:00 (hora de Venezuela, UTC-4)', 'Mon to Sat, 9:00 - 20:00 (Venezuela time, UTC-4)'] },
 };
 
 const banners = [

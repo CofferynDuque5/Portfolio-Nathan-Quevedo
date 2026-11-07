@@ -41,6 +41,17 @@ export default function Contact({
   const { t: dict, locale } = useI18n();
   const t = dict.contact;
   const { register, handleSubmit, reset, formState } = useForm<FormValues>();
+  // Cada error queda unido a su campo para que el lector de pantalla lo anuncie.
+  const errorProps = (field: 'name' | 'email' | 'message') =>
+    formState.errors[field]
+      ? { 'aria-invalid': true, 'aria-describedby': `contact-${field}-error` }
+      : { 'aria-invalid': false };
+  const errorText = (field: 'name' | 'email' | 'message') =>
+    formState.errors[field] && (
+      <p id={`contact-${field}-error`} className="mt-1 text-xs text-red-500">
+        {formState.errors[field]?.message}
+      </p>
+    );
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -65,7 +76,7 @@ export default function Contact({
   };
 
   return (
-    <section id="contacto" className={asPage ? 'pb-20 pt-32 sm:pb-28 sm:pt-40' : 'py-20 sm:py-28'}>
+    <section id="contacto" className={asPage ? 'pb-16 pt-32 sm:pb-20 sm:pt-40' : 'py-16 sm:py-20'}>
       <div className="container-x grid gap-10 lg:grid-cols-2">
         {/* Info */}
         <div>
@@ -148,8 +159,8 @@ export default function Contact({
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="contact-name" className="label">{t.name} *</label>
-                  <input id="contact-name" autoComplete="name" className="field" placeholder={t.namePlaceholder} {...register('name', { required: t.nameRequired, minLength: { value: 2, message: t.nameRequired } })} />
-                  {formState.errors.name && <p className="mt-1 text-xs text-red-500">{formState.errors.name.message}</p>}
+                  <input id="contact-name" autoComplete="name" className="field" placeholder={t.namePlaceholder} {...errorProps('name')} {...register('name', { required: t.nameRequired, minLength: { value: 2, message: t.nameRequired } })} />
+                  {errorText('name')}
                 </div>
                 <div>
                   <label htmlFor="contact-email" className="label">{t.email} *</label>
@@ -159,9 +170,10 @@ export default function Contact({
                     className="field"
                     type="email"
                     placeholder={t.emailPlaceholder}
+                    {...errorProps('email')}
                     {...register('email', { required: t.emailRequired, pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: t.emailInvalid } })}
                   />
-                  {formState.errors.email && <p className="mt-1 text-xs text-red-500">{formState.errors.email.message}</p>}
+                  {errorText('email')}
                 </div>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -180,12 +192,13 @@ export default function Contact({
                   id="contact-message"
                   className="field min-h-[120px] resize-y"
                   placeholder={t.messagePlaceholder}
+                  {...errorProps('message')}
                   {...register('message', { required: t.messageRequired, minLength: { value: 5, message: t.messageShort } })}
                 />
-                {formState.errors.message && <p className="mt-1 text-xs text-red-500">{formState.errors.message.message}</p>}
+                {errorText('message')}
               </div>
 
-              {error && <p className="text-sm text-red-500">{error}</p>}
+              {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
 
               <button type="submit" disabled={formState.isSubmitting} className="btn-primary w-full">
                 {formState.isSubmitting ? t.sending : (<>{t.send} <Send size={16} /></>)}

@@ -44,6 +44,19 @@ const FIRST_PERSON = [
   ],
 ];
 
+/**
+ * Cambios de la evaluación de experiencia de uso (2026-11-07): el horario
+ * dice su zona horaria, porque el sitio atiende a toda Latinoamérica (el
+ * WhatsApp es de Venezuela).
+ */
+const UX_REVIEW = [
+  [
+    'contactInfo', 'contactInfo', 'value',
+    ['Lun a Sáb, 9:00 - 20:00', 'Lun a Sáb, 9:00 - 20:00 (hora de Venezuela, UTC-4)'],
+    ['Mon to Sat, 9:00 - 20:00', 'Mon to Sat, 9:00 - 20:00 (Venezuela time, UTC-4)'],
+  ],
+];
+
 /** Correo de contacto que dio Nathan (2026-09-29). */
 const CONTACT_EMAIL = { label: 'Correo', value: 'quevedomoralesnathan05@gmail.com', icon: 'Mail', type: 'email' };
 
@@ -63,9 +76,9 @@ async function addContactEmail(prisma, log = console.log) {
   log(`   ✓ Correo de contacto añadido (${CONTACT_EMAIL.value})`);
 }
 
-async function applyCopyUpdates(prisma, log = console.log) {
+async function applyCopyUpdates(prisma, log = console.log, updates = FIRST_PERSON, what = 'pasados a primera persona') {
   let changed = 0;
-  for (const [model, resource, field, [esOld, esNew], en] of FIRST_PERSON) {
+  for (const [model, resource, field, [esOld, esNew], en] of updates) {
     const records = await prisma[model].findMany({ where: { [field]: esOld }, select: { id: true } });
     if (!records.length) continue;
     const ids = records.map((r) => r.id);
@@ -78,7 +91,7 @@ async function applyCopyUpdates(prisma, log = console.log) {
       });
     }
   }
-  if (changed) log(`   ✓ ${changed} textos del contenido base pasados a primera persona`);
+  if (changed) log(`   ✓ ${changed} textos del contenido base ${what}`);
 }
 
-module.exports = { applyCopyUpdates, addContactEmail, CONTACT_EMAIL, FIRST_PERSON };
+module.exports = { applyCopyUpdates, addContactEmail, CONTACT_EMAIL, FIRST_PERSON, UX_REVIEW };

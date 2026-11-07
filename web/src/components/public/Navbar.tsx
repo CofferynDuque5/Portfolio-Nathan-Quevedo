@@ -8,16 +8,25 @@ import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n/client';
 import { LOCALES, LOCALE_META, switchLocalePath } from '@/i18n/config';
 
-export default function Navbar({ siteName }: { siteName: string }) {
+export default function Navbar({
+  siteName,
+  hasProjects = false,
+  hasPosts = false,
+}: {
+  siteName: string;
+  /** Proyectos y Blog solo aparecen en el menú cuando tienen contenido publicado. */
+  hasProjects?: boolean;
+  hasPosts?: boolean;
+}) {
   const { t, locale, href } = useI18n();
   const links = [
     { href: href('/servicios'), label: t.nav.services },
     { href: href('/servicios#plataformas'), label: t.nav.streaming },
-    { href: href('/proyectos'), label: t.nav.projects },
-    { href: href('/blog'), label: t.nav.blog },
+    hasProjects && { href: href('/proyectos'), label: t.nav.projects },
+    hasPosts && { href: href('/blog'), label: t.nav.blog },
     { href: href('/sobre-mi'), label: t.nav.about },
     { href: href('/contacto#faq'), label: t.nav.faq },
-  ];
+  ].filter((l): l is { href: string; label: string } => Boolean(l));
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -39,6 +48,13 @@ export default function Navbar({ siteName }: { siteName: string }) {
         scrolled ? 'glass border-b border-slate-200/60 dark:border-white/10' : 'bg-transparent'
       )}
     >
+      {/* Primer elemento al pulsar Tab: salta el menú y va al contenido. */}
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        {t.nav.skipToContent}
+      </a>
       <nav className="container-x flex h-16 items-center justify-between">
         <a href={href('/')} className="flex items-center gap-2 text-lg font-bold">
           <span className="grid h-8 w-8 place-items-center rounded-xl bg-brand-600 text-sm text-white">
@@ -84,6 +100,8 @@ export default function Navbar({ siteName }: { siteName: string }) {
           <button
             onClick={() => setOpen((v) => !v)}
             aria-label={t.nav.menu}
+            aria-expanded={open}
+            aria-controls="menu-movil"
             className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 lg:hidden dark:border-white/10"
           >
             {open ? <X size={18} /> : <Menu size={18} />}
@@ -92,7 +110,8 @@ export default function Navbar({ siteName }: { siteName: string }) {
       </nav>
 
       {open && (
-        <div className="glass border-t border-slate-200/60 lg:hidden dark:border-white/10">
+        // Fondo sólido: el texto de la página no debe verse detrás de las opciones.
+        <div id="menu-movil" className="border-t border-slate-200 bg-white shadow-lg lg:hidden dark:border-white/10 dark:bg-[#09090f]">
           <div className="container-x flex flex-col py-3">
             {links.map((l) => (
               <a

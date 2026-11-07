@@ -13,7 +13,7 @@ export default function Testimonials({
   eyebrow,
   title,
   ratingLabel,
-  className = 'py-20 sm:py-28',
+  className = 'py-16 sm:py-20',
 }: {
   testimonials: Testimonial[];
   eyebrow: string;

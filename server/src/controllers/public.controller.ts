@@ -43,6 +43,7 @@ export const getSiteContent = asyncHandler(async (req: Request, res: Response) =
       take: 6,
     }),
     prisma.testimonial.findMany({ where: { active: true }, orderBy: { order: 'asc' } }),
+    prisma.post.count({ where: { status: 'PUBLISHED', publishedAt: { lte: new Date() } } }),
   ]);
 
   const tr = <T extends { id: number }>(resource: string, rows: T[], nested = false) =>
@@ -95,6 +96,7 @@ export const getSiteContent = asyncHandler(async (req: Request, res: Response) =
     socialLinks,
     contactInfo,
     projects,
+    hasPosts: raw[14] > 0,
     testimonials,
     settings,
   });

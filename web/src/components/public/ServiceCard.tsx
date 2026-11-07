@@ -8,7 +8,18 @@ import { waLink } from '@/lib/utils';
 import { useI18n } from '@/i18n/client';
 
 /** Tarjeta de servicio con imagen, precio y botón de WhatsApp. */
-export default function ServiceCard({ s, i, whatsapp }: { s: Service; i: number; whatsapp?: string }) {
+export default function ServiceCard({
+  s,
+  i,
+  whatsapp,
+  showFeatured = false,
+}: {
+  s: Service;
+  i: number;
+  whatsapp?: string;
+  /** La etiqueta "Destacado" solo se ve si la llevan pocos servicios (ver showFeaturedBadges). */
+  showFeatured?: boolean;
+}) {
   const { t } = useI18n();
   return (
     // La aparición va en un envoltorio para no chocar con la animación al pasar el ratón.
@@ -17,7 +28,8 @@ export default function ServiceCard({ s, i, whatsapp }: { s: Service; i: number;
       className="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-soft transition hover:-translate-y-1.5 hover:shadow-xl dark:border-white/10 dark:bg-white/[0.03]"
     >
       {/* Imagen / cabecera visual */}
-      <div className="relative aspect-[16/10] overflow-hidden">
+      {/* Más baja en el móvil: la imagen es decorativa y la tarjeta se recorre antes. */}
+      <div className="relative aspect-[2/1] overflow-hidden sm:aspect-[16/10]">
         {s.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -35,7 +47,7 @@ export default function ServiceCard({ s, i, whatsapp }: { s: Service; i: number;
           </div>
         )}
 
-        {s.featured && (
+        {showFeatured && s.featured && (
           <span className="absolute right-4 top-4 rounded-full bg-brand-600 px-3 py-1 text-xs font-semibold text-white shadow-glow">
             {t.common.featured}
           </span>
