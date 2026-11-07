@@ -57,6 +57,8 @@ export const es = {
   hero: {
     badge: 'Servicios digitales premium',
     trust: ['Licencias 100% originales', 'Activación rápida', 'Soporte garantizado'],
+    screenTitle: 'Lo que activo',
+    screenHint: 'Toca una app para pedirla',
   },
   logos: { title: 'Software y plataformas que activo' },
   about: {

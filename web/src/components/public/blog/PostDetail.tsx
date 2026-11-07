@@ -61,7 +61,7 @@ export default function PostDetail({
 
       {post.coverImage && (
         <div className="container-x mt-12 sm:mt-16">
-          <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-slate-200/70 dark:border-white/10">
+          <div className="mx-auto max-w-5xl overflow-hidden rounded-[1.25rem] border border-slate-200/70 dark:border-white/10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={post.coverImage} alt="" className="h-auto w-full object-cover" />
           </div>

@@ -23,7 +23,7 @@ export default async function Services({ services, whatsapp }: { services: Servi
   return (
     <section id="servicios" className="scroll-mt-16 py-16 sm:py-20">
       <div className="container-x">
-        <div className="mx-auto max-w-2xl text-center">
+        <div className="max-w-2xl">
           <span className="eyebrow">{t.eyebrow}</span>
           <h2 className="section-title mt-4">{t.title}</h2>
           <p className="mt-4 text-slate-600 dark:text-slate-300">
@@ -37,7 +37,7 @@ export default async function Services({ services, whatsapp }: { services: Servi
           ))}
         </div>
 
-        <div className="mt-10 text-center">
+        <div className="mt-10">
           <Link href={href('/servicios')} className="btn-ghost">
             {t.seeAll} <ArrowRight size={16} />
           </Link>

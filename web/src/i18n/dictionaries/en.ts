@@ -55,6 +55,8 @@ export const en: Dictionary = {
   hero: {
     badge: 'Premium digital services',
     trust: ['100% genuine licenses', 'Fast activation', 'Guaranteed support'],
+    screenTitle: 'What I activate',
+    screenHint: 'Tap an app to order it',
   },
   logos: { title: 'Software and platforms I activate' },
   about: {

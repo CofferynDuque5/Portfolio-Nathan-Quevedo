@@ -54,7 +54,6 @@ export default function FloatingWhatsApp({ phone }: { phone?: string }) {
         visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
       }`}
     >
-      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25D366] opacity-30" />
       <MessageCircle size={24} className="relative" />
     </a>
   );

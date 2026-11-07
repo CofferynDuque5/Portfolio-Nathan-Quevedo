@@ -67,6 +67,10 @@ segura en `.jwt-secret`.
 - **Imágenes subidas:** se guardan en `uploads/` (permisos 755).
 - **Correo de avisos:** rellena `SMTP_HOST`, `SMTP_USER` y `SMTP_PASS` en el
   `.env` y pulsa Restart (los datos salen en Email Accounts → Connect Devices).
+- **¿Perdiste la contraseña del panel?** Escribe una nueva (10 caracteres o
+  más) en `ADMIN_RESET_PASSWORD` del `.env` y pulsa Restart. Entra con
+  `ADMIN_EMAIL` y esa contraseña, y luego deja `ADMIN_RESET_PASSWORD` vacío y
+  vuelve a pulsar Restart.
 - **Recargar el contenido de ejemplo:** Setup Node.js App → Run JS script →
   `db:setup`.
 - **Error 502:** revisa `DATABASE_URL` y los logs de la app.

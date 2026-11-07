@@ -13,7 +13,7 @@ export default function Faq({ faqs }: { faqs: FaqType[] }) {
   return (
     <section id="faq" className="py-16 sm:py-20">
       <div className="container-x max-w-3xl">
-        <div className="text-center">
+        <div>
           <span className="eyebrow">{t.faq.eyebrow}</span>
           <h2 className="section-title mt-4">{t.faq.title}</h2>
         </div>

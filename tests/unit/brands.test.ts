@@ -13,24 +13,16 @@ test('todos los logotipos del contenido base existen', () => {
     ...brands.LICENSES.map((l: { key: string }, i: number) => brands.licenseData(l, i).image),
     ...brands.LOGOS.map((l: { image: string }) => l.image),
     ...brands.OLD_LOGOS,
+    ...brands.V1_LOGOS,
   ];
   for (const f of files) assert.ok(existsSync(path.join(publicDir, f)), `falta ${f}`);
 });
 
 test('la franja de marcas solo usa logotipos reales', () => {
-  for (const l of brands.LOGOS) assert.match(l.image, /\.webp$/, l.name);
+  for (const l of brands.LOGOS) assert.match(l.image, /^\/brands\/tiles\/.+\.webp$/, l.name);
 });
 
-test('en una instalación existente cambia solo lo que sigue siendo provisional', async () => {
-  const rows = {
-    platform: [
-      { id: 1, slug: 'netflix', logo: '/brands/netflix.svg', order: 0 },
-      { id: 2, slug: 'disney-plus', logo: '/uploads/mi-logo.png', order: 1 },
-      { id: 3, slug: 'vix', logo: '/uploads/vix.png', order: 2 },
-    ],
-    license: [{ id: 1, slug: 'windows-11', image: '/brands/windows-11.svg', order: 5 }],
-    logo: brands.OLD_LOGOS.map((image: string, i: number) => ({ id: i + 1, image })),
-  } as Record<string, Record<string, unknown>[]>;
+function fakePrisma(rows: Record<string, Record<string, unknown>[]>) {
   const match = (r: Record<string, unknown>, where: Record<string, unknown>) => Object.entries(where).every(([k, v]) => r[k] === v);
   const model = (name: string) => ({
     updateMany: async ({ where, data }: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
@@ -49,15 +41,54 @@ test('en una instalación existente cambia solo lo que sigue siendo provisional'
     deleteMany: async () => { rows[name] = []; },
     createMany: async ({ data }: { data: Record<string, unknown>[] }) => { rows[name].push(...data); },
   });
-  const prisma = { platform: model('platform'), license: model('license'), logo: model('logo') };
-  const translated: string[] = [];
-  await brands.applyBrandUpdates(prisma, { translateNew: async (c: [string, { slug: string }][]) => c.forEach(([, r]) => translated.push(r.slug)) }, () => {});
+  return { platform: model('platform'), license: model('license'), logo: model('logo') };
+}
 
-  assert.equal(rows.platform[0].logo, '/brands/netflix.webp');
+test('todas las marcas usan su baldosa 16:9', () => {
+  for (const p of brands.PLATFORMS) assert.equal(brands.platformData(p, 0).logo, `/brands/tiles/${p.key}.webp`);
+  for (const l of brands.LICENSES) assert.equal(brands.licenseData(l, 0).image, `/brands/tiles/${l.key}.webp`);
+});
+
+test('en una instalación sin actualizar cambia solo lo que puse yo y añade todas las marcas nuevas', async () => {
+  const rows = {
+    platform: [
+      { id: 1, slug: 'netflix', logo: '/brands/netflix.svg', order: 0 },
+      { id: 2, slug: 'disney-plus', logo: '/uploads/mi-logo.png', order: 1 },
+      { id: 3, slug: 'vix', logo: '/uploads/vix.png', order: 2 },
+    ],
+    license: [{ id: 1, slug: 'windows-11', image: '/brands/windows-11.svg', order: 5 }],
+    logo: brands.OLD_LOGOS.map((image: string, i: number) => ({ id: i + 1, image })),
+  } as Record<string, Record<string, unknown>[]>;
+  const translated: string[] = [];
+  await brands.applyBrandUpdates(fakePrisma(rows), { translateNew: async (c: [string, { slug: string }][]) => c.forEach(([, r]) => translated.push(r.slug)) }, () => {});
+
+  assert.equal(rows.platform[0].logo, '/brands/tiles/netflix.webp');
   assert.equal(rows.platform[1].logo, '/uploads/mi-logo.png', 'no toca un logo cambiado en el panel');
-  assert.equal(rows.license[0].image, '/brands/windows-11.webp');
-  assert.deepEqual(rows.platform.slice(3).map((p) => [p.slug, p.order]), [['rakuten-viki', 3], ['tele-latino', 4], ['flujo-tv', 5]]);
-  assert.equal(rows.license.at(-1)!.slug, 'perplexity');
-  assert.deepEqual(translated, ['rakuten-viki', 'tele-latino', 'flujo-tv', 'perplexity']);
+  assert.equal(rows.license[0].image, '/brands/tiles/windows-11.webp');
+  const added = ['apple-tv', 'rakuten-viki', 'tele-latino', 'flujo-tv', 'tv-magico', 'deezer', 'tidal', 'plex', 'emby'];
+  assert.deepEqual(rows.platform.slice(3).map((p) => [p.slug, p.order]), added.map((s, i) => [s, i + 3]));
+  assert.deepEqual(rows.license.slice(1).map((l) => l.slug), ['gemini', 'perplexity']);
+  assert.deepEqual(translated, [...added, 'gemini', 'perplexity']);
   assert.equal(rows.logo.length, brands.LOGOS.length);
+});
+
+test('tras la versión 1 cambia sus logotipos y solo añade las marcas nuevas del rediseño', async () => {
+  const rows = {
+    platform: [
+      { id: 1, slug: 'netflix', logo: '/brands/netflix.webp', order: 0 },
+      { id: 2, slug: 'hbo-max', logo: '/brands/hbo-max.svg', order: 1 },
+    ],
+    license: [{ id: 1, slug: 'perplexity', image: '/brands/perplexity.webp', order: 0 }],
+    logo: brands.V1_LOGOS.map((image: string, i: number) => ({ id: i + 1, image })),
+  } as Record<string, Record<string, unknown>[]>;
+  await brands.applyBrandUpdates(fakePrisma(rows), { after: 1 }, () => {});
+
+  assert.equal(rows.platform[0].logo, '/brands/tiles/netflix.webp');
+  assert.equal(rows.platform[1].logo, '/brands/tiles/hbo-max.webp');
+  assert.equal(rows.license[0].image, '/brands/tiles/perplexity.webp');
+  const slugs = rows.platform.map((p) => p.slug);
+  assert.ok(!slugs.includes('rakuten-viki'), 'no vuelve a crear una plataforma de la versión 1 que se borró');
+  assert.deepEqual(slugs.slice(2), ['apple-tv', 'tv-magico', 'deezer', 'tidal', 'plex', 'emby']);
+  assert.deepEqual(rows.license.slice(1).map((l) => l.slug), ['gemini']);
+  assert.ok(rows.logo.every((l) => String(l.image).startsWith('/brands/tiles/')));
 });

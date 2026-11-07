@@ -109,7 +109,7 @@ export default async function BlogPage({
         )}
 
         {shown.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-slate-300 px-6 py-16 text-center dark:border-white/15">
+          <div className="rounded-[1.25rem] border border-dashed border-slate-300 px-6 py-16 text-center dark:border-white/15">
             <h2 className="text-2xl font-semibold tracking-tight">{raw ? t.blog.emptyTag : t.blog.emptyTitle}</h2>
             {!raw && <p className="mx-auto mt-3 max-w-xl text-slate-600 dark:text-slate-300">{t.blog.emptyText}</p>}
             <Link href={raw ? href('/blog') : href('/contacto')} className="btn-primary mt-8">

@@ -38,15 +38,15 @@ export default async function About({
         </Reveal>
 
         <Reveal delay={0.1}>
-          <div className="grid grid-cols-2 gap-4">
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[1.25rem] bg-slate-200 ring-1 ring-slate-200 dark:bg-white/10 dark:ring-white/10">
             {stats.map((s) => (
-              <div key={s.label} className="card text-center">
-                <s.icon className="mx-auto mb-3 text-brand-500" size={28} />
-                <div className="text-3xl font-bold">{s.value}</div>
-                <div className="mt-1 text-sm text-slate-500 dark:text-slate-400">{s.label}</div>
+              <div key={s.label} className="bg-white p-6 dark:bg-ink">
+                <s.icon className="mb-4 text-brand-600 dark:text-brand-300" size={22} />
+                <dd className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{s.value}</dd>
+                <dt className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">{s.label}</dt>
               </div>
             ))}
-          </div>
+          </dl>
         </Reveal>
       </div>
     </section>

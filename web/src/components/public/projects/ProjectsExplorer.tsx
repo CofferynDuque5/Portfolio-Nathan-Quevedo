@@ -50,7 +50,7 @@ export default function ProjectsExplorer({
 
   if (!projects.length) {
     return (
-      <div className="rounded-3xl border border-dashed border-slate-300 px-6 py-20 text-center dark:border-white/15">
+      <div className="rounded-[1.25rem] border border-dashed border-slate-300 px-6 py-20 text-center dark:border-white/15">
         <FolderKanban className="mx-auto mb-4 text-slate-300 dark:text-slate-600" size={40} strokeWidth={1.4} />
         <p className="text-lg font-semibold">{t.emptyTitle}</p>
         <p className="mx-auto mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400">

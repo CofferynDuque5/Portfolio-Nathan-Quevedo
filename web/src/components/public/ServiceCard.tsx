@@ -25,7 +25,7 @@ export default function ServiceCard({
     // La aparición va en un envoltorio para no chocar con la animación al pasar el ratón.
     <Reveal delay={(i % 3) * 0.08} className="h-full">
     <article
-      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-soft transition hover:-translate-y-1.5 hover:shadow-xl dark:border-white/10 dark:bg-white/[0.03]"
+      className="group flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-slate-200 bg-white transition-colors hover:border-ink/40 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/30"
     >
       {/* Imagen / cabecera visual */}
       {/* Más baja en el móvil: la imagen es decorativa y la tarjeta se recorre antes. */}
@@ -37,18 +37,17 @@ export default function ServiceCard({
             alt={s.title}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            className="h-full w-full object-cover"
           />
         ) : (
           // Placeholder premium con degradado + icono cuando no hay imagen
-          <div className="relative flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-500/15 via-fuchsia-500/10 to-transparent">
-            <div className="bg-grid absolute inset-0 opacity-50" />
-            <Icon name={s.icon} size={56} className="relative text-brand-500/70" strokeWidth={1.4} />
+          <div className="bg-scan relative flex h-full w-full items-center justify-center bg-ink">
+            <Icon name={s.icon} size={56} className="relative text-signal" strokeWidth={1.4} />
           </div>
         )}
 
         {showFeatured && s.featured && (
-          <span className="absolute right-4 top-4 rounded-full bg-brand-600 px-3 py-1 text-xs font-semibold text-white shadow-glow">
+          <span className="absolute right-4 top-4 rounded-lg bg-signal px-3 py-1 text-xs font-semibold text-ink">
             {t.common.featured}
           </span>
         )}
@@ -57,9 +56,9 @@ export default function ServiceCard({
       {/* Contenido */}
       <div className="flex flex-1 flex-col p-6">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="text-lg font-semibold leading-snug">{s.title}</h3>
+          <h3 className="text-base font-semibold leading-snug sm:text-[1.05rem]">{s.title}</h3>
           {s.price && (
-            <span className="shrink-0 rounded-full bg-brand-500/10 px-3 py-1 text-sm font-bold text-brand-600 dark:text-brand-300">
+            <span className="shrink-0 rounded-lg bg-brand-500/10 px-2.5 py-1 text-sm font-bold text-brand-700 dark:text-brand-300">
               {s.price}
             </span>
           )}
@@ -73,7 +72,7 @@ export default function ServiceCard({
           href={waLink(whatsapp, t.whatsapp.service(s.title))}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-primary mt-6 w-full"
+          className="btn-dark mt-6 w-full"
         >
           <MessageCircle size={16} /> {s.ctaText || t.common.requestWhatsapp}
         </a>

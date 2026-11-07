@@ -77,7 +77,7 @@ export default async function ServicesPage() {
               <a
                 key={g.category?.slug ?? 'otros'}
                 href={`#${g.category?.slug ?? 'otros'}`}
-                className="rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-400 hover:text-slate-900 dark:border-white/15 dark:text-slate-300 dark:hover:border-white/40 dark:hover:text-white"
+                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-400 hover:text-slate-900 dark:border-white/15 dark:text-slate-300 dark:hover:border-white/40 dark:hover:text-white"
               >
                 {g.category?.name ?? t.others}
               </a>

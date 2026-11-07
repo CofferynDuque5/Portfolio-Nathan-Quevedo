@@ -496,8 +496,12 @@ describe('app completa', { skip: TEST_DB_URL ? false : 'define TEST_DATABASE_URL
     test('los logotipos reales se sirven en plataformas, licencias y la franja de marcas', async () => {
       const platforms = (await api('/public/platforms')).body.data;
       const netflix = platforms.find((p: { slug: string }) => p.slug === 'netflix');
-      assert.equal(netflix.logo, '/brands/netflix.webp');
-      assert.ok(platforms.some((p: { slug: string }) => p.slug === 'vix'));
+      assert.equal(netflix.logo, '/brands/tiles/netflix.webp');
+      for (const slug of ['vix', 'apple-tv', 'deezer', 'tidal', 'plex', 'emby', 'tv-magico']) {
+        assert.ok(platforms.some((p: { slug: string }) => p.slug === slug), slug);
+      }
+      const gemini = (await api('/public/licenses')).body.data.find((l: { slug: string }) => l.slug === 'gemini');
+      assert.equal(gemini.image, '/brands/tiles/gemini.webp');
       const perplexity = (await api('/public/licenses?lang=en')).body.data.find((l: { slug: string }) => l.slug === 'perplexity');
       assert.equal(perplexity.type, 'Artificial intelligence');
       const logos = (await api('/public/logos')).body.data;
@@ -528,7 +532,7 @@ describe('app completa', { skip: TEST_DB_URL ? false : 'define TEST_DATABASE_URL
       // El formulario y las preguntas frecuentes viven en /contacto.
       assert.ok(!home.html.includes('id="faq"'));
       const services = await page('/servicios');
-      assert.ok(services.html.includes('12 plataformas'));
+      assert.ok(services.html.includes('18 plataformas'));
       assert.ok(!services.html.includes('id="proceso"'));
       const contact = await page('/contacto');
       assert.ok(contact.html.includes('"@type":"FAQPage"'));

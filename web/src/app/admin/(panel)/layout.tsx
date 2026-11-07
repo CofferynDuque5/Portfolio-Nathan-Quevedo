@@ -18,14 +18,14 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
 
   if (loading || !user) {
     return (
-      <div className="grid min-h-screen place-items-center bg-slate-50 dark:bg-[#09090f]">
+      <div className="grid min-h-screen place-items-center bg-slate-50 dark:bg-[#080c24]">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#09090f]">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#080c24]">
       {/* Sidebar de escritorio */}
       <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-slate-200 bg-white lg:block dark:border-white/10 dark:bg-slate-950">
         <Sidebar />

@@ -83,7 +83,7 @@ export default function ProjectDetail({
       {/* Portada */}
       {project.coverImage && (
         <Reveal className="container-x mt-12 sm:mt-16">
-          <div className="overflow-hidden rounded-3xl border border-slate-200/70 dark:border-white/10">
+          <div className="overflow-hidden rounded-[1.25rem] border border-slate-200/70 dark:border-white/10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={project.coverImage} alt={project.title} className="h-auto w-full object-cover" />
           </div>
@@ -126,7 +126,7 @@ export default function ProjectDetail({
                 delay={(i % 2) * 0.08}
                 className={gallery.length % 2 === 1 && i === 0 ? 'sm:col-span-2' : undefined}
               >
-                <div className="overflow-hidden rounded-3xl border border-slate-200/70 dark:border-white/10">
+                <div className="overflow-hidden rounded-[1.25rem] border border-slate-200/70 dark:border-white/10">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={src} alt="" loading="lazy" decoding="async" className="h-auto w-full object-cover" />
                 </div>

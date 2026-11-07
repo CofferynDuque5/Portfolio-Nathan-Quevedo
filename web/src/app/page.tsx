@@ -14,6 +14,8 @@ import Footer from '@/components/public/Footer';
 import FloatingWhatsApp from '@/components/public/FloatingWhatsApp';
 import { menuFlags } from '@/components/public/PageShell';
 import { getI18n } from '@/i18n';
+import { waLink } from '@/lib/utils';
+import type { HeroTile } from '@/components/public/Hero';
 
 export default async function HomePage() {
   const { t, locale, href } = await getI18n();
@@ -39,6 +41,19 @@ export default async function HomePage() {
   };
 
 
+  // La pantalla del inicio: seis plataformas y tres licencias, en el orden del panel.
+  const tiles: HeroTile[] = [
+    ...content.platforms
+      .filter((p) => p.logo)
+      .slice(0, 6)
+      .map((p) => ({ name: p.name, image: p.logo!, href: waLink(s.whatsapp, t.whatsapp.platform(p.name)), label: t.platforms.order(p.name) })),
+    // Una licencia por marca (Office 2021 y Microsoft 365 llevan el mismo logotipo).
+    ...content.licenses
+      .filter((l, i, all) => l.image && all.findIndex((o) => o.name.split(' ')[0] === l.name.split(' ')[0]) === i)
+      .slice(0, 3)
+      .map((l) => ({ name: l.name, image: l.image!, href: waLink(s.whatsapp, t.whatsapp.license(l.name)), label: t.platforms.order(l.name) })),
+  ];
+
   return (
     <>
       <script
@@ -50,7 +65,7 @@ export default async function HomePage() {
       {/* La home presenta la oferta; el proceso vive en /sobre-mi y las
           preguntas frecuentes y el formulario, en /contacto. */}
       <main id="contenido" tabIndex={-1} className="outline-none">
-        <Hero slides={content.heroSlides} tagline={s.tagline} />
+        <Hero slides={content.heroSlides} tagline={s.tagline} tiles={tiles} />
         <LogosMarquee logos={content.logos} />
         <About title={s.aboutTitle || t.about.titleFor(siteName)} text={s.aboutText || ''} settings={s} />
         <Services services={content.services} whatsapp={s.whatsapp} />

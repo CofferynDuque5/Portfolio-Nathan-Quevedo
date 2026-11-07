@@ -27,11 +27,11 @@ export default function ProjectCard({
   return (
     <Link
       href={href(`/proyectos/${project.slug}`)}
-      className="group flex h-full flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-4 rounded-3xl"
+      className="group flex h-full flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-4 rounded-[1.25rem]"
     >
       <div
         className={cn(
-          'relative overflow-hidden rounded-3xl border border-slate-200/70 bg-slate-100 dark:border-white/10 dark:bg-white/[0.03]',
+          'relative overflow-hidden rounded-[1.25rem] border border-slate-200/70 bg-slate-100 dark:border-white/10 dark:bg-white/[0.03]',
           large ? 'aspect-[4/3] md:aspect-[21/9]' : 'aspect-[4/3]'
         )}
       >
@@ -45,9 +45,8 @@ export default function ProjectCard({
             className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
           />
         ) : (
-          <div className="relative flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-500/15 via-fuchsia-500/10 to-transparent">
-            <div className="bg-grid absolute inset-0 opacity-60" />
-            <Icon name={project.category?.icon} size={56} strokeWidth={1.2} className="relative text-brand-500/60" />
+          <div className="bg-scan relative flex h-full w-full items-center justify-center bg-ink">
+            <Icon name={project.category?.icon} size={56} strokeWidth={1.2} className="relative text-signal" />
           </div>
         )}
 

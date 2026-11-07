@@ -9,23 +9,17 @@ export default async function BannerCTA({ banner }: { banner?: Banner }) {
   const { t, href } = await getI18n();
 
   return (
-    <section className="py-10">
+    <section className="pb-16 pt-4 sm:pb-24">
       <div className="container-x">
         <Reveal>
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-600 to-fuchsia-600 px-8 py-12 text-center text-white shadow-glow sm:px-14 sm:py-16">
-            <div className="bg-grid absolute inset-0 opacity-20" />
-            <div className="relative">
-              <h2 className="text-2xl font-bold sm:text-3xl">{banner.title}</h2>
-              {banner.subtitle && (
-                <p className="mx-auto mt-3 max-w-2xl text-white/90">{banner.subtitle}</p>
-              )}
-              <a
-                href={href(sectionLink(banner.link || '#contacto'))}
-                className="btn mt-7 bg-white text-brand-700 hover:bg-white/90"
-              >
-                {t.common.contactNow} <ArrowRight size={16} />
-              </a>
+          <div className="relative grid gap-6 overflow-hidden rounded-[1.75rem] bg-signal px-7 py-10 text-ink sm:px-12 sm:py-12 lg:grid-cols-[1fr_auto] lg:items-center">
+            <div>
+              <h2 className="text-2xl font-semibold leading-tight sm:text-3xl">{banner.title}</h2>
+              {banner.subtitle && <p className="mt-3 max-w-2xl text-ink/80">{banner.subtitle}</p>}
             </div>
+            <a href={href(sectionLink(banner.link || '#contacto'))} className="btn-dark justify-self-start px-7 py-3.5 text-base">
+              {t.common.contactNow} <ArrowRight size={18} />
+            </a>
           </div>
         </Reveal>
       </div>

@@ -6,46 +6,45 @@ import { getT } from '@/i18n';
 type Dict = Awaited<ReturnType<typeof getT>>;
 
 /**
- * Tarjeta de una plataforma: toda ella es el botón de pedido, que abre
- * WhatsApp con un mensaje ya escrito ("Hola, quiero pedir Netflix.").
+ * Una plataforma como app de televisor: la baldosa con su logotipo y, debajo,
+ * el nombre y "Pedir". Todo es el botón de pedido, que abre WhatsApp con el
+ * mensaje ya escrito ("Hola, quiero pedir Netflix.").
  */
-function PlatformCard({
-  p,
-  t,
-  whatsapp,
-  hidden = false,
-  className = '',
-}: {
-  p: Platform;
-  t: Dict;
-  whatsapp?: string;
-  /** Copia decorativa del carrusel: fuera del lector de pantalla y del tabulador. */
-  hidden?: boolean;
-  className?: string;
-}) {
+function PlatformCard({ p, t, whatsapp, dark = false }: { p: Platform; t: Dict; whatsapp?: string; dark?: boolean }) {
   return (
     <a
       href={waLink(whatsapp, t.whatsapp.platform(p.name))}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={hidden ? undefined : t.platforms.order(p.name)}
-      tabIndex={hidden ? -1 : undefined}
-      className={`card group flex flex-col items-center justify-center gap-3 text-center transition hover:-translate-y-1 hover:border-brand-500/60 ${className}`}
+      aria-label={t.platforms.order(p.name)}
+      className="group block rounded-xl"
     >
-      {p.logo ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={p.logo} alt="" loading="lazy" decoding="async" className="h-12 w-auto max-w-[85%] object-contain" />
-      ) : (
-        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-500/10 text-brand-500">
-          <Play size={22} />
+      <span className={`tile ${dark ? 'ring-white/10' : ''}`}>
+        {p.logo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={p.logo} alt="" width={640} height={360} loading="lazy" decoding="async" />
+        ) : (
+          <span className="grid h-full place-items-center bg-ink-soft text-white">
+            <Play size={28} />
+          </span>
+        )}
+      </span>
+      <span className="mt-2.5 flex items-center justify-between gap-2 px-0.5">
+        <span className="min-w-0">
+          <span className={`block truncate text-sm font-semibold ${dark ? 'text-white' : ''}`}>{p.name}</span>
+          {p.price && (
+            <span className={`block text-sm ${dark ? 'text-signal' : 'text-brand-600 dark:text-brand-300'}`}>{p.price}</span>
+          )}
         </span>
-      )}
-      <div>
-        <div className="font-semibold">{p.name}</div>
-        {p.price && <div className="text-sm text-brand-600 dark:text-brand-300">{p.price}</div>}
-      </div>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1 text-xs font-semibold text-white transition group-hover:bg-brand-700">
-        <MessageCircle size={14} /> {t.platforms.orderShort}
+        <span
+          className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold transition ${
+            dark
+              ? 'bg-white/10 text-white group-hover:bg-signal group-hover:text-ink'
+              : 'bg-ink/[0.06] text-ink group-hover:bg-signal dark:bg-white/10 dark:text-white dark:group-hover:text-ink'
+          }`}
+        >
+          <MessageCircle size={13} /> {t.platforms.orderShort}
+        </span>
       </span>
     </a>
   );
@@ -56,48 +55,36 @@ export async function PlatformGrid({ platforms, whatsapp }: { platforms: Platfor
   if (!platforms.length) return null;
   const t = await getT();
   return (
-    <ul className="grid grid-cols-2 gap-4 xl:grid-cols-3">
+    <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
       {platforms.map((p) => (
         <li key={p.id}>
-          <PlatformCard p={p} t={t} whatsapp={whatsapp} className="h-full min-h-44 p-5" />
+          <PlatformCard p={p} t={t} whatsapp={whatsapp} />
         </li>
       ))}
     </ul>
   );
 }
 
-/**
- * Carrusel continuo de plataformas de la home, solo con CSS (sin librería de
- * carrusel). Se detiene al pasar el ratón o al enfocar una tarjeta; con
- * movimiento reducido se convierte en una fila desplazable.
- */
+/** Plataformas de la home: todas, como la cuadrícula de apps de un televisor. */
 export default async function Platforms({ platforms, whatsapp }: { platforms: Platform[]; whatsapp?: string }) {
   if (!platforms.length) return null;
   const t = await getT();
 
-  const card = (p: Platform, copy: boolean) => (
-    <li key={`${p.id}-${copy ? 'b' : 'a'}`} aria-hidden={copy || undefined} className={copy ? 'marquee-copy' : undefined}>
-      <PlatformCard p={p} t={t} whatsapp={whatsapp} hidden={copy} className="h-48 w-56 sm:w-64" />
-    </li>
-  );
-
   return (
-    <section id="plataformas" className="scroll-mt-24 py-16 sm:py-20">
+    <section id="plataformas" className="bg-scan scroll-mt-24 bg-ink py-16 text-white sm:py-24">
       <div className="container-x">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="eyebrow">{t.platforms.eyebrow}</span>
-          <h2 className="section-title mt-4">{t.platforms.title}</h2>
-          <p className="mt-4 text-slate-600 dark:text-slate-300">{t.platforms.lead}</p>
+        <div className="max-w-2xl">
+          <span className="eyebrow text-brand-200 dark:text-brand-200">{t.platforms.eyebrow}</span>
+          <h2 className="section-title mt-4 text-white">{t.platforms.title}</h2>
+          <p className="mt-4 text-slate-300">{t.platforms.lead}</p>
         </div>
-      </div>
 
-      <div className="marquee group relative mt-12 overflow-hidden py-2">
-        <ul
-          className="marquee-track flex w-max animate-marquee gap-4 px-2 group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]"
-          style={{ animationDuration: `${Math.max(platforms.length, 4) * 5}s` }}
-        >
-          {platforms.map((p) => card(p, false))}
-          {platforms.map((p) => card(p, true))}
+        <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+          {platforms.map((p) => (
+            <li key={p.id}>
+              <PlatformCard p={p} t={t} whatsapp={whatsapp} dark />
+            </li>
+          ))}
         </ul>
       </div>
     </section>

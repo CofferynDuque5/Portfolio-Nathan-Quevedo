@@ -31,8 +31,9 @@ const { PLATFORMS, LICENSES, LOGOS, platformData, licenseData, applyBrandUpdates
 const EN_SEED_MARK = 'seed:translations-en-v1';
 /** Marca de la actualización de textos base a primera persona (una vez). */
 const FIRST_PERSON_MARK = 'seed:first-person-v1';
-/** Marca del cambio a los logotipos reales (una vez). */
+/** Marcas del cambio a los logotipos reales (una vez por versión). */
 const BRANDS_MARK = 'seed:brand-logos-v1';
+const BRANDS_V2_MARK = 'seed:brand-logos-v2';
 /** Marca del correo de contacto (una vez). */
 const EMAIL_MARK = 'seed:contact-email-v1';
 const UX_REVIEW_MARK = 'seed:ux-review-v1';
@@ -214,6 +215,28 @@ async function upsertAdmin(prisma, log) {
     data: { name: admin.name, email: admin.email, passwordHash: await bcrypt.hash(initial, 10), role: 'ADMIN' },
   });
   log(`   ✓ Admin: ${admin.email}`);
+}
+
+/**
+ * Recuperar el acceso: con ADMIN_RESET_PASSWORD en el .env, cada arranque
+ * pone esa contraseña al administrador (ADMIN_EMAIL) y lo reactiva. Se usa
+ * una vez: entras, quitas la línea del .env y reinicias.
+ */
+async function resetAdminPassword(prisma, log = console.log) {
+  const pw = process.env.ADMIN_RESET_PASSWORD || '';
+  if (!pw) return;
+  if (isUnsafePassword(pw)) {
+    log('   ⚠ ADMIN_RESET_PASSWORD es demasiado corta o de ejemplo (mínimo 10 caracteres): no se usa.');
+    return;
+  }
+  const passwordHash = await bcrypt.hash(pw, 10);
+  const existing = await prisma.user.findUnique({ where: { email: admin.email } });
+  if (existing) {
+    await prisma.user.update({ where: { id: existing.id }, data: { passwordHash, active: true, role: 'ADMIN' } });
+  } else {
+    await prisma.user.create({ data: { name: admin.name, email: admin.email, passwordHash, role: 'ADMIN' } });
+  }
+  log(`   ⚠ Contraseña del administrador ${admin.email} cambiada con ADMIN_RESET_PASSWORD. Quita esa línea del .env y reinicia.`);
 }
 
 /** Divide un archivo de migración en sentencias SQL ejecutables. */
@@ -589,10 +612,13 @@ async function copyUpdatesOnce(prisma, log = console.log) {
  * inglés como el resto del contenido base.
  */
 async function brandUpdatesOnce(prisma, log = console.log) {
-  const rows = await prisma.$queryRawUnsafe('SELECT `name` FROM `_app_migrations` WHERE `name` = ?', BRANDS_MARK);
-  if (rows.length) return;
-  await applyBrandUpdates(prisma, { translateNew: (created) => translateRecords(prisma, created) }, log);
-  await markDone(prisma, BRANDS_MARK);
+  const done = async (mark) =>
+    (await prisma.$queryRawUnsafe('SELECT `name` FROM `_app_migrations` WHERE `name` = ?', mark)).length > 0;
+  if (await done(BRANDS_V2_MARK)) return;
+  const after = (await done(BRANDS_MARK)) ? 1 : 0;
+  await applyBrandUpdates(prisma, { translateNew: (created) => translateRecords(prisma, created), after }, log);
+  if (!after) await markDone(prisma, BRANDS_MARK);
+  await markDone(prisma, BRANDS_V2_MARK);
 }
 
 /** Correo de contacto en instalaciones que ya existían, una sola vez. */
@@ -644,6 +670,7 @@ async function autoBootstrap(log = console.log) {
       log('✅ Base de datos lista.');
       action = 'created';
     }
+    await resetAdminPassword(prisma, log);
     await copyUpdatesOnce(prisma, log);
     await brandUpdatesOnce(prisma, log);
     await contactEmailOnce(prisma, log);
@@ -677,6 +704,7 @@ async function runCli() {
     await markDone(prisma, EN_SEED_MARK);
     await markDone(prisma, FIRST_PERSON_MARK);
     await markDone(prisma, BRANDS_MARK);
+    await markDone(prisma, BRANDS_V2_MARK);
     await markDone(prisma, EMAIL_MARK);
     console.log('✅ Base de datos lista.');
   } finally {
@@ -684,7 +712,7 @@ async function runCli() {
   }
 }
 
-module.exports = { ensureDatabaseExists, ensureSchema, seedContent, needsSetup, autoBootstrap };
+module.exports = { ensureDatabaseExists, ensureSchema, seedContent, needsSetup, autoBootstrap, resetAdminPassword };
 
 // Si se ejecuta directamente (node scripts/setup-db.cjs o npm run db:setup)
 if (require.main === module) {

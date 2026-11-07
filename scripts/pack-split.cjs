@@ -139,6 +139,9 @@ NOTIFY_EMAIL="quevedomoralesnathan05@gmail.com"
 ADMIN_NAME="Nathan Quevedo"
 ADMIN_EMAIL="admin@nathanquevedo.com"
 ADMIN_PASSWORD=""
+# ¿Perdiste la contraseña? Escribe aquí una nueva (10 caracteres o más),
+# pulsa Restart, entra al panel y luego vuelve a dejarla vacía y reinicia.
+ADMIN_RESET_PASSWORD=""
 `
 );
 fill(path.join(api, 'DEPLOY.md'), vars);

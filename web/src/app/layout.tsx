@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Figtree, Unbounded } from 'next/font/google';
 import './globals.css';
 import { getSeo, SITE_URL } from '@/lib/api';
 import ConsentAndAnalytics from '@/components/ConsentAndAnalytics';
@@ -7,7 +7,9 @@ import { DEFAULT_LOCALE, getDictionary, getLocale, languageAlternates, localized
 import { defaultOgImages } from '@/lib/seo';
 import { I18nProvider } from '@/i18n/client';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+// Figtree para el texto; Unbounded, ancha como los rótulos de un televisor, para los títulos.
+const sans = Figtree({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+const display = Unbounded({ subsets: ['latin'], variable: '--font-display', weight: ['500', '600', '700'], display: 'swap' });
 
 /** Metadatos dinámicos leídos desde el panel (módulo SEO). */
 export async function generateMetadata(): Promise<Metadata> {
@@ -53,15 +55,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#09090f' },
+    { media: '(prefers-color-scheme: light)', color: '#f4f5f9' },
+    { media: '(prefers-color-scheme: dark)', color: '#080c24' },
   ],
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={locale} suppressHydrationWarning className={inter.variable}>
+    <html lang={locale} suppressHydrationWarning className={`${sans.variable} ${display.variable}`}>
       <head>
         {/* Evita el parpadeo de tema (FOUC) aplicando la clase antes del render. */}
         <script
