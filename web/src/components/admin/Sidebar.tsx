@@ -45,7 +45,9 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         {link('/admin/messages', 'Mensajes', <Inbox size={18} />)}
 
         {RESOURCE_GROUPS.map((group) => {
-          const items = Object.values(RESOURCES).filter((r) => r.group === group);
+          const items = Object.values(RESOURCES).filter(
+            (r) => r.group === group && (!r.adminOnly || user?.role === 'ADMIN')
+          );
           if (!items.length) return null;
           return (
             <div key={group} className="pt-4">

@@ -54,6 +54,8 @@ export interface ResourceDef {
   fields: FieldDef[];
   hasActive?: boolean;
   searchable?: boolean;
+  /** Solo para administradores (los editores no lo ven en el menú). */
+  adminOnly?: boolean;
   /** Flujo borrador/publicado: botón publicar/despublicar en cada fila. */
   publishable?: boolean;
   /** Ruta de la vista previa en el panel; se le añade el id del registro. */
@@ -578,6 +580,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     singular: 'Usuario',
     icon: 'Users',
     group: 'Sistema',
+    adminOnly: true,
     hasActive: true,
     searchable: true,
     columns: [
