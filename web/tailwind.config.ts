@@ -9,28 +9,28 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Paleta "Atardecer" (5 colores):
-        // violeta (brand): enlaces, iconos y acentos de texto;
+        // Paleta "Carbón y naranja", sobria:
+        // azul acero (brand): enlaces, iconos y rótulos;
         brand: {
-          50: '#f3efff',
-          100: '#e7deff',
-          200: '#d1c1ff',
-          300: '#b39aff',
-          400: '#9570ff',
-          500: '#7c4dff',
-          600: '#6a35f0',
-          700: '#5726cc',
-          800: '#4721a5',
-          900: '#3b1e84',
+          50: '#eef3f9',
+          100: '#d9e4f1',
+          200: '#b3c8e2',
+          300: '#86a7cf',
+          400: '#5a85ba',
+          500: '#3a6aa5',
+          600: '#2c568c',
+          700: '#244673',
+          800: '#1f3a5e',
+          900: '#1b3150',
         },
-        // morado noche (ink): la "pantalla", el pie y los paneles oscuros;
-        ink: { DEFAULT: '#1b1035', soft: '#2a1a4d', deep: '#100a22' },
-        // coral (signal): botones principales y marco de selección;
-        signal: { DEFAULT: '#ff5d73', soft: '#ff8f9f', deep: '#e8435a' },
-        // menta: detalles sobre fondo oscuro (puntos, iconos, precios);
-        mint: { DEFAULT: '#34e0b4', soft: '#a7f3df', deep: '#0f9f7c' },
-        // arena: fondo claro de la página.
-        paper: '#fbf6ef',
+        // carbón (ink): la "pantalla", el pie y los paneles oscuros;
+        ink: { DEFAULT: '#16191e', soft: '#22262d', deep: '#0c0e11' },
+        // naranja (signal): botones principales, marco de selección y puntos;
+        signal: { DEFAULT: '#ff7a1a', soft: '#ff9d57', deep: '#e0600a' },
+        // acero claro: detalles sobre fondo oscuro (iconos, precios);
+        steel: { DEFAULT: '#a9bdd6', soft: '#d3deeb', deep: '#6f8aab' },
+        // gris claro: fondo de la página.
+        paper: '#f2f3f5',
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
@@ -41,9 +41,9 @@ const config: Config = {
         '3xl': '1.5rem',
       },
       boxShadow: {
-        soft: '0 1px 0 rgba(27, 16, 53, 0.04)',
-        glow: '0 10px 30px -12px rgba(232, 67, 90, 0.6)',
-        screen: '0 40px 80px -30px rgba(59, 30, 132, 0.6)',
+        soft: '0 1px 0 rgba(22, 25, 30, 0.04)',
+        glow: '0 10px 30px -12px rgba(224, 96, 10, 0.5)',
+        screen: '0 40px 80px -30px rgba(12, 14, 17, 0.55)',
       },
       keyframes: {
         'fade-up': {

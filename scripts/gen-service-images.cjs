@@ -21,7 +21,7 @@ const S = {
 
 /**
  * slug -> logotipos (baldosas de web/public/brands/tiles) o un símbolo.
- * Fondo morado noche de "pantalla", como el resto del sitio; el marco coral
+ * Fondo carbón de "pantalla", como el resto del sitio; el marco naranja
  * de selección rodea la primera baldosa.
  */
 const SERVICES = {
@@ -39,8 +39,8 @@ const SERVICES = {
 
 const W = 800;
 const H = 500;
-const INK = '#1b1035';
-const SIGNAL = '#ff5d73';
+const INK = '#16191e';
+const SIGNAL = '#ff7a1a';
 const TILES = path.resolve(__dirname, '../web/public/brands/tiles');
 
 /** Baldosa incrustada (las imágenes externas no cargan dentro de un <img> SVG). */

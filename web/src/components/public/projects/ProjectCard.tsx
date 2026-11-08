@@ -46,7 +46,7 @@ export default function ProjectCard({
           />
         ) : (
           <div className="bg-scan relative flex h-full w-full items-center justify-center bg-ink">
-            <Icon name={project.category?.icon} size={56} strokeWidth={1.2} className="relative text-mint" />
+            <Icon name={project.category?.icon} size={56} strokeWidth={1.2} className="relative text-steel" />
           </div>
         )}
 

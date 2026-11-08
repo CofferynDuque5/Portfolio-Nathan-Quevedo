@@ -45,7 +45,7 @@ export default async function Footer({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={s.platform}
-                  className="grid h-10 w-10 place-items-center rounded-lg border border-white/15 text-slate-300 transition hover:border-mint hover:text-mint"
+                  className="grid h-10 w-10 place-items-center rounded-lg border border-white/15 text-slate-300 transition hover:border-signal hover:text-signal"
                 >
                   <Icon name={s.icon} size={18} />
                 </a>
