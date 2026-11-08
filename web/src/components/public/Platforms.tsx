@@ -33,7 +33,7 @@ function PlatformCard({ p, t, whatsapp, dark = false }: { p: Platform; t: Dict; 
         <span className="min-w-0">
           <span className={`block truncate text-sm font-semibold ${dark ? 'text-white' : ''}`}>{p.name}</span>
           {p.price && (
-            <span className={`block text-sm ${dark ? 'text-signal' : 'text-brand-600 dark:text-brand-300'}`}>{p.price}</span>
+            <span className={`block text-sm ${dark ? 'text-mint' : 'text-brand-600 dark:text-brand-300'}`}>{p.price}</span>
           )}
         </span>
         <span
@@ -71,7 +71,11 @@ export default async function Platforms({ platforms, whatsapp }: { platforms: Pl
   const t = await getT();
 
   return (
-    <section id="plataformas" className="bg-scan scroll-mt-24 bg-ink py-16 text-white sm:py-24">
+    <section id="plataformas" className="bg-scan relative isolate scroll-mt-24 overflow-hidden bg-ink py-16 text-white sm:py-24">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_100%_0%,rgba(124,77,255,0.35),transparent_70%),radial-gradient(40%_50%_at_0%_100%,rgba(255,93,115,0.18),transparent_70%)]"
+      />
       <div className="container-x">
         <div className="max-w-2xl">
           <span className="eyebrow text-brand-200 dark:text-brand-200">{t.platforms.eyebrow}</span>

@@ -58,7 +58,7 @@ export default function Navbar({
       <nav className="container-x flex h-16 items-center justify-between">
         <a href={href('/')} className="flex items-center gap-2.5 font-display text-[0.95rem] font-semibold tracking-tight">
           {/* Marca: una pantalla pequeña con la inicial. */}
-          <span aria-hidden className="grid h-7 w-10 place-items-center rounded-md bg-ink text-xs font-bold text-signal ring-2 ring-ink/10 dark:ring-white/20">
+          <span aria-hidden className="grid h-7 w-10 place-items-center rounded-md bg-ink text-xs font-bold text-mint ring-2 ring-ink/10 dark:ring-white/20">
             {siteName.charAt(0)}
           </span>
           {siteName}
@@ -70,7 +70,7 @@ export default function Navbar({
               key={l.href}
               href={l.href}
               aria-current={isCurrent(l.href) ? 'page' : undefined}
-              className="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-ink aria-[current=page]:text-ink aria-[current=page]:bg-white aria-[current=page]:shadow-[inset_0_-2px_0_#ffc83d] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white dark:aria-[current=page]:bg-white/10 dark:aria-[current=page]:text-white"
+              className="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-ink aria-[current=page]:text-ink aria-[current=page]:bg-white aria-[current=page]:shadow-[inset_0_-2px_0_#ff5d73] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white dark:aria-[current=page]:bg-white/10 dark:aria-[current=page]:text-white"
             >
               {l.label}
             </a>

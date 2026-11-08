@@ -10,7 +10,7 @@ export type HeroTile = { name: string; image: string; href: string; label: strin
 
 /**
  * Inicio: a la izquierda el mensaje; a la derecha una "pantalla de televisor"
- * con las apps que activo. El marco amarillo de selección va recorriendo las
+ * con las apps que activo. El marco coral de selección va recorriendo las
  * baldosas (único movimiento automático de la página).
  */
 export default function Hero({ slides, tagline, tiles = [] }: { slides: HeroSlide[]; tagline?: string; tiles?: HeroTile[] }) {
@@ -20,7 +20,12 @@ export default function Hero({ slides, tagline, tiles = [] }: { slides: HeroSlid
   const shown = tiles.slice(0, 9);
 
   return (
-    <section id="top" className="relative overflow-hidden pb-16 pt-28 sm:pb-24 sm:pt-36">
+    <section id="top" className="relative isolate overflow-hidden pb-16 pt-28 sm:pb-24 sm:pt-36">
+      {/* Luz de fondo: violeta arriba a la derecha y menta abajo a la izquierda. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(45%_55%_at_85%_30%,rgba(124,77,255,0.18),transparent_70%),radial-gradient(35%_45%_at_5%_90%,rgba(52,224,180,0.16),transparent_70%)]"
+      />
       <div className="container-x grid items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
         <div className="max-w-xl">
           <span className="eyebrow animate-fade-in-up">{tagline || t.hero.badge}</span>
@@ -59,7 +64,7 @@ export default function Hero({ slides, tagline, tiles = [] }: { slides: HeroSlid
               <div className="flex items-center justify-between px-1 pb-3 text-xs text-slate-300 sm:pb-4 sm:text-sm">
                 <span className="font-display font-medium text-white">{t.hero.screenTitle}</span>
                 <span className="inline-flex items-center gap-1.5">
-                  <MessageCircle size={14} className="text-signal" /> {t.hero.screenHint}
+                  <MessageCircle size={14} className="text-mint" /> {t.hero.screenHint}
                 </span>
               </div>
               <ul className="grid grid-cols-3 gap-2 sm:gap-3">

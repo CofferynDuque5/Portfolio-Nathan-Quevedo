@@ -21,7 +21,7 @@ export default async function Process({ title }: { title: string }) {
               <div className="relative border-t-2 border-ink pt-5 dark:border-white/40">
                 <div className="flex items-center justify-between">
                   <span className="font-display text-sm font-semibold text-brand-600 dark:text-brand-300">{t.step(i + 1)}</span>
-                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-ink text-signal dark:bg-white/10">
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-ink text-mint dark:bg-white/10">
                     <s.icon size={20} />
                   </span>
                 </div>

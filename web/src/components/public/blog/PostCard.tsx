@@ -39,7 +39,7 @@ export default function PostCard({
           />
         ) : (
           <div className="bg-scan relative flex h-full w-full items-center justify-center bg-ink">
-            <Newspaper size={52} strokeWidth={1.2} className="relative text-signal" />
+            <Newspaper size={52} strokeWidth={1.2} className="relative text-mint" />
           </div>
         )}
         <span className="absolute right-4 top-4 grid h-11 w-11 translate-y-1 place-items-center rounded-full bg-white/90 text-slate-900 opacity-0 shadow-soft backdrop-blur transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 dark:bg-slate-900/85 dark:text-white">

@@ -25,15 +25,15 @@
     letter-spacing: -0.01em;
   }
   ::selection {
-    @apply bg-signal/60 text-ink;
+    @apply bg-mint/60 text-ink;
   }
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
   }
-  /* Marco de foco amarillo, como la selección de un control remoto. */
+  /* Marco de foco violeta, como la selección de un control remoto. */
   :focus-visible {
-    @apply outline-none ring-[3px] ring-signal ring-offset-2 ring-offset-paper dark:ring-offset-ink-deep;
+    @apply outline-none ring-[3px] ring-brand-500 dark:ring-brand-300 ring-offset-2 ring-offset-paper dark:ring-offset-ink-deep;
   }
 }
 
@@ -54,7 +54,7 @@
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm
            font-semibold transition focus:outline-none focus-visible:ring-[3px]
-           focus-visible:ring-signal focus-visible:ring-offset-2 disabled:opacity-60;
+           focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-brand-300 disabled:opacity-60;
   }
   .btn-primary {
     @apply btn bg-signal text-ink shadow-glow hover:bg-signal-soft active:translate-y-px;
@@ -70,13 +70,13 @@
   .section-title {
     @apply text-2xl font-semibold leading-tight sm:text-[2.1rem];
   }
-  /* Rótulo corto sobre un título: en minúsculas, con el punto amarillo de "en vivo". */
+  /* Rótulo corto sobre un título, con el punto menta de "en vivo". */
   .eyebrow {
     @apply inline-flex items-center gap-2 text-sm font-semibold text-brand-600 dark:text-brand-300;
   }
   .eyebrow::before {
     content: '';
-    @apply h-2 w-2 shrink-0 rounded-full bg-signal;
+    @apply h-2 w-2 shrink-0 rounded-full bg-mint ring-2 ring-mint/25;
   }
 
   /* Baldosa de marca 16:9 (logotipo sobre el color de la marca). */
@@ -107,7 +107,7 @@
   }
 }
 
-/* Líneas de barrido de la pantalla (fondo del panel azul noche) */
+/* Líneas de barrido de la pantalla (fondo del panel morado noche) */
 .bg-scan {
   background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px);
 }

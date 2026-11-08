@@ -31,7 +31,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="grid min-h-screen place-items-center bg-slate-50 p-4 dark:bg-[#080c24]">
+    <div className="grid min-h-screen place-items-center bg-slate-50 p-4 dark:bg-[#100a22]">
       
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">

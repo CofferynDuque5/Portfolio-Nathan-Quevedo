@@ -9,23 +9,28 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Azul cobalto: enlaces, acentos de texto y botones secundarios.
+        // Paleta "Atardecer" (5 colores):
+        // violeta (brand): enlaces, iconos y acentos de texto;
         brand: {
-          50: '#eef1fe',
-          100: '#dce2fd',
-          200: '#b9c5fb',
-          300: '#8fa2f7',
-          400: '#6079f1',
-          500: '#3d5aee',
-          600: '#2741d6',
-          700: '#1f33ae',
-          800: '#1c2d8a',
-          900: '#1a2a6e',
+          50: '#f3efff',
+          100: '#e7deff',
+          200: '#d1c1ff',
+          300: '#b39aff',
+          400: '#9570ff',
+          500: '#7c4dff',
+          600: '#6a35f0',
+          700: '#5726cc',
+          800: '#4721a5',
+          900: '#3b1e84',
         },
-        // Azul noche de la "pantalla" y amarillo del marco de selección.
-        ink: { DEFAULT: '#0d1333', soft: '#161d45', deep: '#080c24' },
-        signal: { DEFAULT: '#ffc83d', soft: '#ffe08a', deep: '#e9a800' },
-        paper: '#f4f5f9',
+        // morado noche (ink): la "pantalla", el pie y los paneles oscuros;
+        ink: { DEFAULT: '#1b1035', soft: '#2a1a4d', deep: '#100a22' },
+        // coral (signal): botones principales y marco de selección;
+        signal: { DEFAULT: '#ff5d73', soft: '#ff8f9f', deep: '#e8435a' },
+        // menta: detalles sobre fondo oscuro (puntos, iconos, precios);
+        mint: { DEFAULT: '#34e0b4', soft: '#a7f3df', deep: '#0f9f7c' },
+        // arena: fondo claro de la página.
+        paper: '#fbf6ef',
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
@@ -36,9 +41,9 @@ const config: Config = {
         '3xl': '1.5rem',
       },
       boxShadow: {
-        soft: '0 1px 0 rgba(13, 19, 51, 0.04)',
-        glow: '0 10px 30px -12px rgba(233, 168, 0, 0.55)',
-        screen: '0 40px 80px -30px rgba(13, 19, 51, 0.55)',
+        soft: '0 1px 0 rgba(27, 16, 53, 0.04)',
+        glow: '0 10px 30px -12px rgba(232, 67, 90, 0.6)',
+        screen: '0 40px 80px -30px rgba(59, 30, 132, 0.6)',
       },
       keyframes: {
         'fade-up': {
