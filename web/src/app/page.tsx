@@ -7,7 +7,7 @@ import Services from '@/components/public/Services';
 import FeaturedProjects from '@/components/public/FeaturedProjects';
 import Platforms from '@/components/public/Platforms';
 import Licenses from '@/components/public/Licenses';
-import LogosMarquee from '@/components/public/LogosMarquee';
+import HowToOrder from '@/components/public/HowToOrder';
 import BannerCTA from '@/components/public/BannerCTA';
 import Testimonials from '@/components/public/Testimonials';
 import Footer from '@/components/public/Footer';
@@ -15,7 +15,7 @@ import FloatingWhatsApp from '@/components/public/FloatingWhatsApp';
 import { menuFlags } from '@/components/public/PageShell';
 import { getI18n } from '@/i18n';
 import { waLink } from '@/lib/utils';
-import type { HeroTile } from '@/components/public/Hero';
+import type { HeroTile, HeroStat } from '@/components/public/Hero';
 
 export default async function HomePage() {
   const { t, locale, href } = await getI18n();
@@ -54,6 +54,17 @@ export default async function HomePage() {
       .map((l) => ({ name: l.name, image: l.image!, href: waLink(s.whatsapp, t.whatsapp.license(l.name)), label: t.platforms.order(l.name) })),
   ];
 
+  // Cifras bajo los botones de la portada (se editan en Configuración general).
+  const stats: HeroStat[] = (
+    [
+      ['statClients', '+2000', t.about.stats.statClients],
+      ['statOriginal', '100%', t.about.stats.statOriginal],
+      ['statSupport', '24/7', t.about.stats.statSupport],
+    ] as const
+  )
+    .map(([key, fallback, label]) => ({ value: (s[key] ?? fallback).trim(), label }))
+    .filter((st) => st.value);
+
   return (
     <>
       <script
@@ -62,13 +73,16 @@ export default async function HomePage() {
       />
 
       <Navbar siteName={siteName} {...menuFlags(content)} />
-      {/* La home presenta la oferta; el proceso vive en /sobre-mi y las
-          preguntas frecuentes y el formulario, en /contacto. */}
+      {/* La home presenta la oferta: primero lo que se puede pedir y cómo,
+          luego los servicios y quién soy. Las preguntas frecuentes y el
+          formulario viven en /contacto. */}
       <main id="contenido" tabIndex={-1} className="outline-none">
-        <Hero slides={content.heroSlides} tagline={s.tagline} tiles={tiles} />
-        <LogosMarquee logos={content.logos} />
-        <About title={s.aboutTitle || t.about.titleFor(siteName)} text={s.aboutText || ''} settings={s} />
+        <Hero slides={content.heroSlides} tagline={s.tagline} tiles={tiles} stats={stats} />
+        <HowToOrder />
+        <Platforms platforms={content.platforms} whatsapp={s.whatsapp} />
+        <Licenses licenses={content.licenses} whatsapp={s.whatsapp} />
         <Services services={content.services} whatsapp={s.whatsapp} />
+        <About title={s.aboutTitle || t.about.titleFor(siteName)} text={s.aboutText || ''} settings={s} />
         <FeaturedProjects projects={content.projects} />
         <Testimonials
           testimonials={content.testimonials}
@@ -76,8 +90,6 @@ export default async function HomePage() {
           title={t.testimonials.title}
           ratingLabel={t.testimonials.rating}
         />
-        <Platforms platforms={content.platforms} whatsapp={s.whatsapp} />
-        <Licenses licenses={content.licenses} whatsapp={s.whatsapp} limit={6} />
         <BannerCTA banner={content.banners[0]} />
       </main>
       <Footer siteName={siteName} tagline={s.tagline} social={content.socialLinks} {...menuFlags(content)} />

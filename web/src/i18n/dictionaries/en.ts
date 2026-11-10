@@ -94,6 +94,7 @@ export const en: Dictionary = {
   process: {
     eyebrow: 'How I work',
     defaultTitle: 'How it works',
+    homeTitle: 'Ordering is this easy',
     step: (n: number) => `Step ${n}`,
     steps: [
       { title: 'Message me', desc: 'Tell me which service or license you need.' },

@@ -1,11 +1,11 @@
-import Link from 'next/link';
-import { ArrowRight, KeyRound, Check } from 'lucide-react';
+import { KeyRound, Check } from 'lucide-react';
+import { AppTileCard } from './Platforms';
 import Reveal from '@/components/Reveal';
 import { License } from '@/lib/types';
 import { waLink } from '@/lib/utils';
 import { getI18n } from '@/i18n';
 
-/** Tarjetas de licencias (en la home y, en /servicios, dentro de su categoría). */
+/** Tarjetas completas de licencias (en /servicios, dentro de su categoría). */
 export async function LicenseGrid({
   licenses,
   whatsapp,
@@ -60,21 +60,12 @@ export async function LicenseGrid({
 }
 
 /**
- * Licencias originales. En la home se pasa `limit` para mostrar solo las
- * primeras (orden del panel) con un enlace a la lista completa en /servicios.
+ * Licencias originales en la home: todas, como baldosas de app con "Pedir"
+ * (igual que las plataformas). En /servicios se usan las tarjetas completas.
  */
-export default async function Licenses({
-  licenses,
-  whatsapp,
-  limit,
-}: {
-  licenses: License[];
-  whatsapp?: string;
-  limit?: number;
-}) {
+export default async function Licenses({ licenses, whatsapp }: { licenses: License[]; whatsapp?: string }) {
   if (!licenses.length) return null;
-  const { t, href } = await getI18n();
-  const shown = limit ? licenses.slice(0, limit) : licenses;
+  const { t } = await getI18n();
 
   return (
     <section id="licencias" className="scroll-mt-16 py-16 sm:py-24">
@@ -82,20 +73,23 @@ export default async function Licenses({
         <div className="max-w-2xl">
           <span className="eyebrow">{t.licenses.eyebrow}</span>
           <h2 className="section-title mt-4">{t.licenses.title}</h2>
-          <p className="mt-4 text-slate-600 dark:text-slate-300">
-            {t.licenses.lead}
-          </p>
+          <p className="mt-4 text-slate-600 dark:text-slate-300">{t.licenses.lead}</p>
         </div>
 
-        <LicenseGrid licenses={shown} whatsapp={whatsapp} className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" />
-
-        {shown.length < licenses.length && (
-          <div className="mt-10">
-            <Link href={href('/servicios#licencias')} className="btn-ghost">
-              {t.licenses.seeAll(licenses.length)} <ArrowRight size={16} />
-            </Link>
-          </div>
-        )}
+        <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+          {licenses.map((l) => (
+            <li key={l.id}>
+              <AppTileCard
+                name={l.name}
+                image={l.image}
+                price={l.price}
+                href={waLink(whatsapp, t.whatsapp.license(l.name))}
+                label={t.platforms.order(l.name)}
+                orderShort={t.platforms.orderShort}
+              />
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

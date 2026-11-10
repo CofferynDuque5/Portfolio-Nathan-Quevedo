@@ -6,23 +6,34 @@ import { getT } from '@/i18n';
 type Dict = Awaited<ReturnType<typeof getT>>;
 
 /**
- * Una plataforma como app de televisor: la baldosa con su logotipo y, debajo,
- * el nombre y "Pedir". Todo es el botón de pedido, que abre WhatsApp con el
- * mensaje ya escrito ("Hola, quiero pedir Netflix.").
+ * Una app como en un televisor: la baldosa con su logotipo y, debajo, el
+ * nombre y "Pedir". Todo es el botón de pedido, que abre WhatsApp con el
+ * mensaje ya escrito ("Hola, quiero pedir Netflix."). Sirve para plataformas
+ * y licencias.
  */
-function PlatformCard({ p, t, whatsapp, dark = false }: { p: Platform; t: Dict; whatsapp?: string; dark?: boolean }) {
+export function AppTileCard({
+  name,
+  image,
+  price,
+  href,
+  label,
+  orderShort,
+  dark = false,
+}: {
+  name: string;
+  image?: string | null;
+  price?: string | null;
+  href: string;
+  label: string;
+  orderShort: string;
+  dark?: boolean;
+}) {
   return (
-    <a
-      href={waLink(whatsapp, t.whatsapp.platform(p.name))}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={t.platforms.order(p.name)}
-      className="group block rounded-xl"
-    >
+    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="group block rounded-xl">
       <span className={`tile ${dark ? 'ring-white/10' : ''}`}>
-        {p.logo ? (
+        {image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.logo} alt="" width={640} height={360} loading="lazy" decoding="async" />
+          <img src={image} alt="" width={640} height={360} loading="lazy" decoding="async" />
         ) : (
           <span className="grid h-full place-items-center bg-ink-soft text-white">
             <Play size={28} />
@@ -31,10 +42,8 @@ function PlatformCard({ p, t, whatsapp, dark = false }: { p: Platform; t: Dict; 
       </span>
       <span className="mt-2.5 flex items-center justify-between gap-2 px-0.5">
         <span className="min-w-0">
-          <span className={`block truncate text-sm font-semibold ${dark ? 'text-white' : ''}`}>{p.name}</span>
-          {p.price && (
-            <span className={`block text-sm ${dark ? 'text-steel' : 'text-brand-600 dark:text-brand-300'}`}>{p.price}</span>
-          )}
+          <span className={`block truncate text-sm font-semibold ${dark ? 'text-white' : ''}`}>{name}</span>
+          {price && <span className={`block text-sm ${dark ? 'text-steel' : 'text-brand-600 dark:text-brand-300'}`}>{price}</span>}
         </span>
         <span
           className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold transition ${
@@ -43,10 +52,24 @@ function PlatformCard({ p, t, whatsapp, dark = false }: { p: Platform; t: Dict; 
               : 'bg-ink/[0.06] text-ink group-hover:bg-signal dark:bg-white/10 dark:text-white dark:group-hover:text-ink'
           }`}
         >
-          <MessageCircle size={13} /> {t.platforms.orderShort}
+          <MessageCircle size={13} /> {orderShort}
         </span>
       </span>
     </a>
+  );
+}
+
+function PlatformCard({ p, t, whatsapp, dark = false }: { p: Platform; t: Dict; whatsapp?: string; dark?: boolean }) {
+  return (
+    <AppTileCard
+      name={p.name}
+      image={p.logo}
+      price={p.price}
+      href={waLink(whatsapp, t.whatsapp.platform(p.name))}
+      label={t.platforms.order(p.name)}
+      orderShort={t.platforms.orderShort}
+      dark={dark}
+    />
   );
 }
 

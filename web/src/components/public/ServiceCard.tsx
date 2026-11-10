@@ -72,7 +72,7 @@ export default function ServiceCard({
           href={waLink(whatsapp, t.whatsapp.service(s.title))}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-dark mt-6 w-full"
+          className="btn-ghost mt-6 w-full"
         >
           <MessageCircle size={16} /> {s.ctaText || t.common.requestWhatsapp}
         </a>

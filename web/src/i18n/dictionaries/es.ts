@@ -96,6 +96,7 @@ export const es = {
   process: {
     eyebrow: 'Cómo trabajo',
     defaultTitle: 'Proceso de trabajo',
+    homeTitle: 'Pedir es así de fácil',
     step: (n: number) => `Paso ${n}`,
     steps: [
       { title: 'Escríbeme', desc: 'Cuéntame qué servicio o licencia necesitas.' },

@@ -34,6 +34,10 @@ export default function Navbar({
   const isCurrent = (href: string) =>
     !href.includes('#') && (pathname === href || pathname?.startsWith(`${href}/`));
 
+  // En la portada la cabecera empieza sobre el bloque oscuro: texto claro hasta que se hace scroll.
+  const home = href('/');
+  const onDark = !scrolled && !open && (pathname === home || pathname === `${home}/`);
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
@@ -56,9 +60,15 @@ export default function Navbar({
         {t.nav.skipToContent}
       </a>
       <nav className="container-x flex h-16 items-center justify-between">
-        <a href={href('/')} className="flex items-center gap-2.5 font-display text-[0.95rem] font-semibold tracking-tight">
+        <a
+          href={href('/')}
+          className={cn('flex items-center gap-2.5 font-display text-[0.95rem] font-semibold tracking-tight', onDark && 'text-white')}
+        >
           {/* Marca: una pantalla pequeña con la inicial. */}
-          <span aria-hidden className="grid h-7 w-10 place-items-center rounded-md bg-ink text-xs font-bold text-signal ring-2 ring-ink/10 dark:ring-white/20">
+          <span aria-hidden className={cn(
+              'grid h-7 w-10 place-items-center rounded-md bg-ink text-xs font-bold text-signal ring-2',
+              onDark ? 'ring-white/25' : 'ring-ink/10 dark:ring-white/20'
+            )}>
             {siteName.charAt(0)}
           </span>
           {siteName}
@@ -70,7 +80,12 @@ export default function Navbar({
               key={l.href}
               href={l.href}
               aria-current={isCurrent(l.href) ? 'page' : undefined}
-              className="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-ink aria-[current=page]:text-ink aria-[current=page]:bg-white aria-[current=page]:shadow-[inset_0_-2px_0_#ff7a1a] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white dark:aria-[current=page]:bg-white/10 dark:aria-[current=page]:text-white"
+              className={cn(
+                'rounded-lg px-3.5 py-2 text-sm font-medium transition aria-[current=page]:shadow-[inset_0_-2px_0_#ff7a1a]',
+                onDark
+                  ? 'text-slate-200 hover:bg-white/10 hover:text-white aria-[current=page]:bg-white/10 aria-[current=page]:text-white'
+                  : 'text-slate-600 hover:bg-white hover:text-ink aria-[current=page]:bg-white aria-[current=page]:text-ink dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white dark:aria-[current=page]:bg-white/10 dark:aria-[current=page]:text-white'
+              )}
             >
               {l.label}
             </a>
@@ -88,13 +103,18 @@ export default function Navbar({
                 lang={l}
                 title={LOCALE_META[l].name}
                 aria-label={LOCALE_META[l].name}
-                className="grid h-10 min-w-10 place-items-center rounded-lg border border-slate-200 px-3 text-xs font-semibold tracking-wide text-slate-600 transition hover:border-slate-400 hover:text-slate-900 dark:border-white/10 dark:text-slate-300 dark:hover:border-white/30 dark:hover:text-white"
+                className={cn(
+                  'grid h-10 min-w-10 place-items-center rounded-lg border px-3 text-xs font-semibold tracking-wide transition',
+                  onDark
+                    ? 'border-white/20 text-slate-200 hover:border-white/50 hover:text-white'
+                    : 'border-slate-200 text-slate-600 hover:border-slate-400 hover:text-slate-900 dark:border-white/10 dark:text-slate-300 dark:hover:border-white/30 dark:hover:text-white'
+                )}
               >
                 {LOCALE_META[l].short}
               </a>
             ))}
           </nav>
-          <ThemeToggle />
+          <ThemeToggle onDark={onDark} />
           <a href={href('/contacto')} className="btn-primary hidden sm:inline-flex">
             {t.nav.contact}
           </a>
@@ -103,7 +123,10 @@ export default function Navbar({
             aria-label={t.nav.menu}
             aria-expanded={open}
             aria-controls="menu-movil"
-            className="grid h-10 w-10 place-items-center rounded-lg border border-slate-200 lg:hidden dark:border-white/10"
+            className={cn(
+              'grid h-10 w-10 place-items-center rounded-lg border lg:hidden',
+              onDark ? 'border-white/20 text-white' : 'border-slate-200 dark:border-white/10'
+            )}
           >
             {open ? <X size={18} /> : <Menu size={18} />}
           </button>
