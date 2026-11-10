@@ -1,4 +1,4 @@
-import { MessageCircle, Play } from 'lucide-react';
+import { Clapperboard, Gamepad2, Headphones, KeyRound, MessageCircle, Play, Sparkles, Trophy, type LucideIcon } from 'lucide-react';
 import { License, Platform } from '@/lib/types';
 import { cn, waLink } from '@/lib/utils';
 import { getT } from '@/i18n';
@@ -22,6 +22,80 @@ const GENERIC = [
 const usefulNote = (name: string, d?: string | null) => (d && !GENERIC.some((g) => g(name) === d.trim()) ? d : null);
 
 const isSection = (s?: string | null): s is CatalogSection => (CATALOG_SECTIONS as readonly string[]).includes(s ?? '');
+
+/** Color (RGB) e icono de la portada de cada sección. */
+const COVER: Record<CatalogSection, { rgb: string; Icon: LucideIcon }> = {
+  cine: { rgb: '234,88,12', Icon: Clapperboard },
+  deportes: { rgb: '22,163,74', Icon: Trophy },
+  musica: { rgb: '13,148,136', Icon: Headphones },
+  ia: { rgb: '59,130,246', Icon: Sparkles },
+  gaming: { rgb: '225,29,72', Icon: Gamepad2 },
+  software: { rgb: '134,167,207', Icon: KeyRound },
+};
+
+/**
+ * Portada de una sección: fondo carbón con la luz del color de la sección,
+ * su icono, el título y, a la derecha, un abanico con los logotipos de sus
+ * primeras apps. Es HTML (no una imagen), así que sirve en los dos idiomas y
+ * cambia sola al editar el catálogo en el panel.
+ */
+function SectionCover({
+  section,
+  title,
+  meta,
+  images,
+}: {
+  section: CatalogSection;
+  title: string;
+  meta: string;
+  images: string[];
+}) {
+  const { rgb, Icon } = COVER[section];
+  // La primera app de la sección queda delante (se pinta la última).
+  const fan = images.slice(0, 4).reverse();
+  // Posición y giro de cada baldosa del abanico (de atrás hacia delante).
+  const spots = [
+    'right-[42%] top-[18%] -rotate-[10deg]',
+    'right-[24%] top-[6%] -rotate-[3deg]',
+    'right-[6%] top-[16%] rotate-[5deg]',
+    'right-[-8%] top-[34%] rotate-[12deg]',
+  ];
+  return (
+    <div
+      className="bg-scan relative isolate flex min-h-[176px] items-end overflow-hidden rounded-2xl bg-ink-deep p-5 ring-1 ring-white/10 sm:min-h-[220px] sm:p-8"
+      style={{
+        backgroundImage: `radial-gradient(70% 130% at 100% 0%, rgba(${rgb},0.7), transparent 65%), radial-gradient(60% 90% at 0% 100%, rgba(${rgb},0.22), transparent 70%)`,
+      }}
+    >
+      <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-[62%] sm:w-[52%]">
+        {fan.map((src, n) => (
+          <span
+            key={src}
+            className={cn(
+              'absolute w-[46%] overflow-hidden rounded-lg shadow-screen ring-1 ring-white/15',
+              spots[n + (4 - fan.length)]
+            )}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={src} alt="" width={640} height={360} loading="lazy" decoding="async" className="block aspect-video w-full object-cover" />
+          </span>
+        ))}
+      </div>
+      {/* Velo para que el título se lea: en el móvil tapa el abanico; en pantallas grandes queda detrás. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-ink-deep via-ink-deep/80 to-transparent sm:-z-20 sm:via-ink-deep/40" />
+      <div className="relative max-w-[70%] sm:max-w-[55%]">
+        <span
+          className="grid h-10 w-10 place-items-center rounded-xl ring-1 ring-white/15"
+          style={{ backgroundColor: `rgba(${rgb},0.22)`, color: `rgb(${rgb})` }}
+        >
+          <Icon size={20} />
+        </span>
+        <h3 className="mt-4 font-display text-xl font-semibold leading-tight tracking-tight text-white sm:text-3xl">{title}</h3>
+        <p className="mt-2 text-sm text-slate-300">{meta}</p>
+      </div>
+    </div>
+  );
+}
 
 /** Ancla de una sección del catálogo (#catalogo-cine, #catalogo-ia...). */
 export const sectionId = (key: CatalogSection) => `catalogo-${key}`;
@@ -181,17 +255,12 @@ export default async function Catalog({
             const s = t.catalog.sections[g.key];
             return (
               <div key={g.key} id={sectionId(g.key)} className="scroll-mt-24">
-                <div
-                  className={cn(
-                    'flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t pt-5',
-                    dark ? 'border-white/10' : 'border-slate-200 dark:border-white/10'
-                  )}
-                >
-                  <h3 className={cn('text-xl font-semibold tracking-tight sm:text-2xl', dark && 'text-white')}>{s.title}</h3>
-                  <p className={cn('text-sm', dark ? 'text-slate-400' : 'text-slate-500 dark:text-slate-400')}>
-                    {[s.note, t.catalog.count(g.items.length)].join(' · ')}
-                  </p>
-                </div>
+                <SectionCover
+                  section={g.key}
+                  title={s.title}
+                  meta={[s.note, t.catalog.count(g.items.length)].join(' · ')}
+                  images={g.items.map((i) => i.image).filter((x): x is string => Boolean(x))}
+                />
                 <ul className="-mx-5 mt-6 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-x-4 sm:gap-y-7 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 xl:grid-cols-6">
                   {g.items.map((i) => (
                     <li key={i.key} className="w-[42%] shrink-0 snap-start sm:w-auto">
