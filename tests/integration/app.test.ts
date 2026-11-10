@@ -543,9 +543,11 @@ describe('app completa', { skip: TEST_DB_URL ? false : 'define TEST_DATABASE_URL
 
     test('la portada es corta, en primera persona y sin enlace al panel', async () => {
       const home = await page('/');
-      const licenses = (await api('/public/licenses')).body.data.length;
-      assert.ok(licenses > 6, 'el contenido base tiene más de 6 licencias');
-      assert.ok(home.html.includes(`Ver las ${licenses} licencias`));
+      const licenses: { name: string }[] = (await api('/public/licenses')).body.data;
+      assert.ok(licenses.length > 6, 'el contenido base tiene más de 6 licencias');
+      // La portada muestra todas las licencias en mosaico, cada una con su botón de pedido.
+      for (const l of licenses) assert.ok(home.html.includes(l.name), `falta la licencia ${l.name}`);
+      assert.ok(home.html.includes('Pedir es así de fácil'), 'bloque de cómo pedir');
       const services = await page('/servicios');
       assert.ok(services.html.includes('Configuro todo por ti, de forma remota.'));
       assert.ok(!home.html.includes('href="/admin"'), 'el pie no enlaza al panel');
