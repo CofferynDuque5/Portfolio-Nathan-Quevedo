@@ -2,6 +2,7 @@ import { prisma } from './prisma';
 import { prepareProject, PROJECT_STATUSES } from './projects';
 import { preparePost, POST_STATUSES } from './posts';
 import { prepareTestimonial } from './testimonials';
+import { prepareCatalogItem } from './catalog';
 
 /**
  * Registro central de recursos administrables.
@@ -96,6 +97,7 @@ export const resources: Record<string, ResourceConfig> = {
     boolFields: ['active'],
     public: true,
     hasActive: true,
+    prepare: prepareCatalogItem,
   },
   licenses: {
     model: prisma.license,
@@ -105,6 +107,7 @@ export const resources: Record<string, ResourceConfig> = {
     boolFields: ['active'],
     public: true,
     hasActive: true,
+    prepare: prepareCatalogItem,
   },
   faqs: {
     model: prisma.faq,

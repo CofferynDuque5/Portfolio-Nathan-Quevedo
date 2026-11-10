@@ -5,8 +5,7 @@ import Hero from '@/components/public/Hero';
 import About from '@/components/public/About';
 import Services from '@/components/public/Services';
 import FeaturedProjects from '@/components/public/FeaturedProjects';
-import Platforms from '@/components/public/Platforms';
-import Licenses from '@/components/public/Licenses';
+import Catalog from '@/components/public/Catalog';
 import HowToOrder from '@/components/public/HowToOrder';
 import BannerCTA from '@/components/public/BannerCTA';
 import Testimonials from '@/components/public/Testimonials';
@@ -79,8 +78,7 @@ export default async function HomePage() {
       <main id="contenido" tabIndex={-1} className="outline-none">
         <Hero slides={content.heroSlides} tagline={s.tagline} tiles={tiles} stats={stats} />
         <HowToOrder />
-        <Platforms platforms={content.platforms} whatsapp={s.whatsapp} />
-        <Licenses licenses={content.licenses} whatsapp={s.whatsapp} />
+        <Catalog platforms={content.platforms} licenses={content.licenses} whatsapp={s.whatsapp} />
         <Services services={content.services} whatsapp={s.whatsapp} />
         <About title={s.aboutTitle || t.about.titleFor(siteName)} text={s.aboutText || ''} settings={s} />
         <FeaturedProjects projects={content.projects} />

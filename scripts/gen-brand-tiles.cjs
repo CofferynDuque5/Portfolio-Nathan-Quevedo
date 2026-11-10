@@ -5,7 +5,8 @@
  * la pantalla de inicio de un televisor. Las marcas sin logotipo real llevan
  * su nombre.
  *
- * Uso: node scripts/gen-brand-tiles.cjs   (necesita sharp, que viene con Next)
+ * Uso: node scripts/gen-brand-tiles.cjs [clave ...]   (necesita sharp, que viene con Next)
+ * Con claves, solo genera esas baldosas.
  */
 const fs = require('fs');
 const path = require('path');
@@ -40,6 +41,12 @@ const TILES = {
   tidal: { file: 'tidal.svg', bg: '#ffffff', scale: 1.4 },
   emby: { file: 'emby.png', bg: '#ffffff', scale: 1.2 },
   'tv-magico': { file: 'tv-magico.png', bg: '#ffffff', scale: 1.4 },
+  // Símbolos de simple-icons (CC0), en blanco sobre el color de su marca.
+  dazn: { file: 'dazn.svg', bg: '#0c161c', icon: true, scale: 1.3 },
+  'ps-plus': { file: 'ps-plus.svg', bg: '#003791', icon: true, scale: 1.2 },
+  duolingo: { file: 'duolingo.svg', bg: '#58cc02', icon: true, scale: 1.2 },
+  'xbox-game-pass': { text: 'Xbox Game Pass', bg: '#107c10' },
+  'universal-plus': { text: 'Universal+', bg: '#0a1f44' },
   // Licencias
   'windows-11': { file: 'windows-11.png', bg: '#eef5ff' },
   'office-2021': { file: 'office-365.svg', bg: '#fff4ee', iconOnly: true },
@@ -87,14 +94,16 @@ function textSvg(text) {
 
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
-  for (const [key, t] of Object.entries(TILES)) {
+  const only = process.argv.slice(2);
+  const tiles = Object.entries(TILES).filter(([key]) => !only.length || only.includes(key));
+  for (const [key, t] of tiles) {
     const input = t.text ? textSvg(t.text) : await logoBuffer(t);
     await sharp({ create: { width: W, height: H, channels: 4, background: t.bg } })
       .composite([{ input, gravity: 'center' }])
       .webp({ quality: 90 })
       .toFile(path.join(OUT, `${key}.webp`));
   }
-  console.log(`✓ ${Object.keys(TILES).length} baldosas en ${path.relative(process.cwd(), OUT)}`);
+  console.log(`✓ ${tiles.length} baldosas en ${path.relative(process.cwd(), OUT)}`);
 }
 
 main().catch((e) => {

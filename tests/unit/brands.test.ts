@@ -92,3 +92,57 @@ test('tras la versión 1 cambia sus logotipos y solo añade las marcas nuevas de
   assert.deepEqual(rows.license.slice(1).map((l) => l.slug), ['gemini']);
   assert.ok(rows.logo.every((l) => String(l.image).startsWith('/brands/tiles/')));
 });
+
+test('cada marca del contenido base tiene una sección válida del catálogo', () => {
+  for (const item of [...brands.PLATFORMS, ...brands.LICENSES]) {
+    assert.ok(brands.SECTIONS.includes(item.section), `${item.key}: ${item.section}`);
+  }
+  for (const key of ['dazn', 'universal-plus', 'xbox-game-pass', 'ps-plus', 'duolingo']) {
+    assert.ok(brands.PLATFORMS.some((p: { key: string }) => p.key === key), key);
+  }
+});
+
+test('el catálogo por secciones respeta lo editado en el panel', async () => {
+  const rows = {
+    platform: [
+      { id: 1, slug: 'netflix', name: 'Netflix', description: 'Suscripción premium a Netflix.', section: null, order: 0 },
+      { id: 2, slug: 'dazn', name: 'DAZN', description: 'Mi texto', section: 'cine', order: 1 },
+    ],
+    license: [
+      { id: 1, slug: 'windows-11', name: 'Windows 11 Pro', description: 'Licencia original de Windows 11 Pro.', section: null, order: 0 },
+      { id: 2, slug: 'chatgpt', name: 'ChatGPT Pro de Nathan', description: 'Licencia original de ChatGPT Pro de Nathan.', section: null, order: 1 },
+      { id: 3, slug: 'gemini', name: 'Gemini', description: 'Licencia original de Gemini.', section: null, order: 2 },
+    ],
+    logo: [],
+  } as Record<string, Record<string, unknown>[]>;
+  const translations = [
+    { resource: 'licenses', recordId: 1, field: 'description', value: 'Genuine Windows 11 Pro license.' },
+  ];
+  const prisma = {
+    ...fakePrisma(rows),
+    contentTranslation: {
+      updateMany: async ({ where, data }: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
+        const hit = translations.filter((r) => Object.entries(where).every(([k, v]) => (r as Record<string, unknown>)[k] === v));
+        hit.forEach((r) => Object.assign(r, data));
+        return { count: hit.length };
+      },
+    },
+  };
+  for (const m of ['platform', 'license'] as const) {
+    (prisma[m] as Record<string, unknown>).update = async ({ where, data }: { where: { id: number }; data: Record<string, unknown> }) =>
+      Object.assign(rows[m].find((r) => r.id === where.id)!, data);
+  }
+  const created: string[] = [];
+  await brands.applyCatalogSections(prisma, { translateNew: async (c: [string, { slug: string }][]) => c.forEach(([, r]) => created.push(r.slug)) }, () => {});
+
+  assert.equal(rows.platform[0].section, 'cine');
+  assert.equal(rows.platform[1].section, 'cine', 'no cambia una sección elegida en el panel');
+  assert.equal(rows.platform[1].description, 'Mi texto', 'no cambia una descripción editada');
+  assert.equal(rows.license[0].name, 'Windows 10 / 11');
+  assert.equal(rows.license[0].description, 'Activación permanente.');
+  assert.equal(translations[0].value, 'Permanent activation.');
+  assert.equal(rows.license[1].name, 'ChatGPT Pro de Nathan', 'no cambia un nombre editado');
+  assert.equal(rows.license[2].name, 'Gemini Go + almacenamiento Google');
+  assert.equal(rows.license[2].description, 'Licencia original de Gemini Go + almacenamiento Google.');
+  assert.deepEqual(created, ['universal-plus', 'xbox-game-pass', 'ps-plus', 'duolingo'], 'DAZN ya existía');
+});

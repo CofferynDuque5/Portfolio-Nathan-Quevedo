@@ -497,7 +497,7 @@ describe('app completa', { skip: TEST_DB_URL ? false : 'define TEST_DATABASE_URL
       const platforms = (await api('/public/platforms')).body.data;
       const netflix = platforms.find((p: { slug: string }) => p.slug === 'netflix');
       assert.equal(netflix.logo, '/brands/tiles/netflix.webp');
-      for (const slug of ['vix', 'apple-tv', 'deezer', 'tidal', 'plex', 'emby', 'tv-magico']) {
+      for (const slug of ['vix', 'apple-tv', 'deezer', 'tidal', 'plex', 'emby', 'tv-magico', 'dazn', 'ps-plus', 'universal-plus']) {
         assert.ok(platforms.some((p: { slug: string }) => p.slug === slug), slug);
       }
       const gemini = (await api('/public/licenses')).body.data.find((l: { slug: string }) => l.slug === 'gemini');
@@ -532,7 +532,14 @@ describe('app completa', { skip: TEST_DB_URL ? false : 'define TEST_DATABASE_URL
       // El formulario y las preguntas frecuentes viven en /contacto.
       assert.ok(!home.html.includes('id="faq"'));
       const services = await page('/servicios');
-      assert.ok(services.html.includes('18 plataformas'));
+      // Plataformas y licencias se ven como un catálogo por secciones.
+      for (const id of ['cine', 'deportes', 'musica', 'ia', 'gaming', 'software']) {
+        assert.ok(services.html.includes(`id="catalogo-${id}"`), id);
+      }
+      assert.ok(services.html.includes('Toda la pasión del deporte en HD.'));
+      assert.ok(!services.html.includes('Suscripción premium a Netflix.'), 'sin descripciones genéricas');
+      const en = await page('/en/services');
+      assert.ok(en.html.includes('Sports and live action'));
       assert.ok(!services.html.includes('id="proceso"'));
       const contact = await page('/contacto');
       assert.ok(contact.html.includes('"@type":"FAQPage"'));

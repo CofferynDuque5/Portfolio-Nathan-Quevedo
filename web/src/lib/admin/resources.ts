@@ -69,6 +69,22 @@ export interface ResourceDef {
   translatable?: boolean;
 }
 
+/** Sección del catálogo donde aparece una plataforma o licencia en el sitio. */
+const sectionField: FieldDef = {
+  name: 'section',
+  label: 'Sección del catálogo',
+  type: 'select',
+  options: [
+    { value: '', label: 'Según su tipo (Cine o Licencias)' },
+    { value: 'cine', label: 'Cine, series y streaming' },
+    { value: 'deportes', label: 'Deportes y acción en vivo' },
+    { value: 'musica', label: 'Música y streaming premium' },
+    { value: 'ia', label: 'Inteligencia artificial y herramientas' },
+    { value: 'gaming', label: 'Gaming y aprendizaje' },
+    { value: 'software', label: 'Licencias oficiales y software' },
+  ],
+};
+
 const orderField: FieldDef = { name: 'order', label: 'Orden', type: 'number', placeholder: '0' };
 const activeField: FieldDef = { name: 'active', label: 'Activo', type: 'boolean' };
 
@@ -285,6 +301,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     fields: [
       { name: 'name', label: 'Nombre', type: 'text', required: true },
       { name: 'slug', label: 'Slug', type: 'text', required: true },
+      sectionField,
       { name: 'logo', label: 'Logo', type: 'image', full: true },
       { name: 'description', label: 'Descripción', type: 'textarea', full: true },
       { name: 'url', label: 'URL', type: 'text' },
@@ -313,6 +330,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
       { name: 'name', label: 'Nombre', type: 'text', required: true },
       { name: 'slug', label: 'Slug', type: 'text', required: true },
       { name: 'type', label: 'Tipo', type: 'text', placeholder: 'Sistema Operativo, Diseño...' },
+      sectionField,
       { name: 'image', label: 'Imagen', type: 'image', full: true },
       { name: 'description', label: 'Descripción', type: 'textarea', full: true },
       { name: 'features', label: 'Características', type: 'textarea', full: true },

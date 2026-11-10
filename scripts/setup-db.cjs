@@ -25,7 +25,7 @@ const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
 const { seedTranslations, pruneTranslations, translateRecords } = require('./seed-translations.cjs');
 const { applyCopyUpdates, addContactEmail, CONTACT_EMAIL, UX_REVIEW } = require('./copy-updates.cjs');
-const { PLATFORMS, LICENSES, LOGOS, platformData, licenseData, applyBrandUpdates } = require('./brands.cjs');
+const { PLATFORMS, LICENSES, LOGOS, platformData, licenseData, applyBrandUpdates, applyCatalogSections } = require('./brands.cjs');
 
 /** Marca en `_app_migrations` de la traducción inicial al inglés (se hace una vez). */
 const EN_SEED_MARK = 'seed:translations-en-v1';
@@ -37,6 +37,8 @@ const BRANDS_V2_MARK = 'seed:brand-logos-v2';
 /** Marca del correo de contacto (una vez). */
 const EMAIL_MARK = 'seed:contact-email-v1';
 const UX_REVIEW_MARK = 'seed:ux-review-v1';
+/** Marca del catálogo por secciones (cine, deportes, música, IA, gaming, software). */
+const CATALOG_MARK = 'seed:catalog-sections-v1';
 
 /** Parsea la DATABASE_URL en sus partes. */
 function parseDbUrl(dbUrl) {
@@ -621,6 +623,14 @@ async function brandUpdatesOnce(prisma, log = console.log) {
   await markDone(prisma, BRANDS_V2_MARK);
 }
 
+/** Catálogo por secciones y marcas nuevas (2026-11-10), una sola vez (ver brands.cjs). */
+async function catalogSectionsOnce(prisma, log = console.log) {
+  const rows = await prisma.$queryRawUnsafe('SELECT `name` FROM `_app_migrations` WHERE `name` = ?', CATALOG_MARK);
+  if (rows.length) return;
+  await applyCatalogSections(prisma, { translateNew: (created) => translateRecords(prisma, created) }, log);
+  await markDone(prisma, CATALOG_MARK);
+}
+
 /** Correo de contacto en instalaciones que ya existían, una sola vez. */
 async function contactEmailOnce(prisma, log = console.log) {
   const rows = await prisma.$queryRawUnsafe('SELECT `name` FROM `_app_migrations` WHERE `name` = ?', EMAIL_MARK);
@@ -673,6 +683,7 @@ async function autoBootstrap(log = console.log) {
     await resetAdminPassword(prisma, log);
     await copyUpdatesOnce(prisma, log);
     await brandUpdatesOnce(prisma, log);
+    await catalogSectionsOnce(prisma, log);
     await contactEmailOnce(prisma, log);
     await uxReviewOnce(prisma, log);
     await seedTranslationsOnce(prisma, log);
@@ -706,6 +717,7 @@ async function runCli() {
     await markDone(prisma, BRANDS_MARK);
     await markDone(prisma, BRANDS_V2_MARK);
     await markDone(prisma, EMAIL_MARK);
+    await markDone(prisma, CATALOG_MARK);
     console.log('✅ Base de datos lista.');
   } finally {
     await prisma.$disconnect();

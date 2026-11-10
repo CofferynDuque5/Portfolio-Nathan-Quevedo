@@ -6,8 +6,7 @@ import { Category, Service } from '@/lib/types';
 import PageShell from '@/components/public/PageShell';
 import PageHeader from '@/components/public/PageHeader';
 import ServiceCard from '@/components/public/ServiceCard';
-import Platforms, { PlatformGrid } from '@/components/public/Platforms';
-import Licenses, { LicenseGrid } from '@/components/public/Licenses';
+import Catalog from '@/components/public/Catalog';
 import { showFeaturedBadges } from '@/lib/utils';
 import QuoteCTA from '@/components/public/QuoteCTA';
 
@@ -34,16 +33,10 @@ export default async function ServicesPage() {
   const groups = groupByCategory(content.services, content.categories);
   const t = dict.pages.services;
   const badges = showFeaturedBadges(content.services);
-  // Las categorías Streaming y Licencias muestran el catálogo concreto
-  // (cada plataforma o licencia con su botón de pedido) en vez de las
-  // tarjetas generales del servicio, para no repetir lo mismo dos veces.
-  const catalog = (slug?: string) =>
-    slug === 'streaming' && content.platforms.length
-      ? 'platforms'
-      : slug === 'licencias' && content.licenses.length
-        ? 'licenses'
-        : null;
-  const slugs = new Set(groups.map((g) => g.category?.slug));
+  // Las categorías Streaming y Licencias se ven como el catálogo por
+  // secciones (cada app con su botón de pedido), no como tarjetas generales.
+  const hasCatalog = content.platforms.length + content.licenses.length > 0;
+  const shown = hasCatalog ? groups.filter((g) => !['streaming', 'licencias'].includes(g.category?.slug ?? '')) : groups;
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -71,9 +64,17 @@ export default async function ServicesPage() {
         title={t.title}
         lead={t.lead}
       >
-        {groups.length > 1 && (
+        {(hasCatalog || shown.length > 1) && (
           <nav aria-label={t.categoriesLabel} className="mt-10 flex flex-wrap gap-2">
-            {groups.map((g) => (
+            {hasCatalog && (
+              <a
+                href="#plataformas"
+                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-400 hover:text-slate-900 dark:border-white/15 dark:text-slate-300 dark:hover:border-white/40 dark:hover:text-white"
+              >
+                {dict.catalog.eyebrow}
+              </a>
+            )}
+            {shown.map((g) => (
               <a
                 key={g.category?.slug ?? 'otros'}
                 href={`#${g.category?.slug ?? 'otros'}`}
@@ -86,11 +87,10 @@ export default async function ServicesPage() {
         )}
       </PageHeader>
 
-      {/* Sin categoría Streaming, las plataformas van en su propia sección. */}
-      {!slugs.has('streaming') && <Platforms platforms={content.platforms} whatsapp={s.whatsapp} />}
+      <Catalog platforms={content.platforms} licenses={content.licenses} whatsapp={s.whatsapp} variant="page" />
 
       <div className="space-y-16 sm:space-y-20">
-        {groups.map((g) => (
+        {shown.map((g) => (
           <section
             key={g.category?.slug ?? 'otros'}
             id={g.category?.slug ?? 'otros'}
@@ -106,40 +106,19 @@ export default async function ServicesPage() {
                 {g.category?.description && (
                   <p className="mt-3 max-w-sm text-slate-500 dark:text-slate-400">{g.category.description}</p>
                 )}
-                <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
-                  {catalog(g.category?.slug) === 'platforms'
-                    ? t.platformsCount(content.platforms.length)
-                    : catalog(g.category?.slug) === 'licenses'
-                      ? t.licensesCount(content.licenses.length)
-                      : t.count(g.items.length)}
-                </p>
+                <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">{t.count(g.items.length)}</p>
               </div>
             </div>
             <div className="lg:col-span-8">
-              {catalog(g.category?.slug) === 'platforms' ? (
-                // Ancla del enlace "Streaming" del menú.
-                <div id="plataformas" className="scroll-mt-24">
-                  <PlatformGrid platforms={content.platforms} whatsapp={s.whatsapp} />
-                </div>
-              ) : catalog(g.category?.slug) === 'licenses' ? (
-                <LicenseGrid licenses={content.licenses} whatsapp={s.whatsapp} />
-              ) : (
-                <div className="grid gap-6 sm:grid-cols-2">
-                  {g.items.map((svc, i) => (
-                    <ServiceCard key={svc.id} s={svc} i={i} whatsapp={s.whatsapp} showFeatured={badges} />
-                  ))}
-                </div>
-              )}
+              <div className="grid gap-6 sm:grid-cols-2">
+                {g.items.map((svc, i) => (
+                  <ServiceCard key={svc.id} s={svc} i={i} whatsapp={s.whatsapp} showFeatured={badges} />
+                ))}
+              </div>
             </div>
           </section>
         ))}
       </div>
-
-      {!slugs.has('licencias') && (
-        <div className="mt-16 sm:mt-20">
-          <Licenses licenses={content.licenses} whatsapp={s.whatsapp} />
-        </div>
-      )}
 
       <QuoteCTA
         title={t.ctaTitle}

@@ -7,6 +7,7 @@
  * base (`node scripts/setup-db.cjs`) lo vuelve a ejecutar.
  */
 
+const { baseDescription } = require('./brands.cjs');
 const LOCALE = 'en';
 
 const settings = {
@@ -218,9 +219,9 @@ const seo = {
 
 /** Textos que el contenido base genera a partir del nombre. */
 const generated = {
-  platforms: (p) => ({ description: [`Suscripción premium a ${p.name}.`, `Premium ${p.name} subscription.`] }),
+  platforms: (p) => ({ description: baseDescription('platforms', p) }),
   licenses: (l) => {
-    const fields = { description: [`Licencia original de ${l.name}.`, `Genuine ${l.name} license.`] };
+    const fields = { description: baseDescription('licenses', l) };
     if (l.type && licenseTypes[l.type]) fields.type = [l.type, licenseTypes[l.type]];
     return fields;
   },

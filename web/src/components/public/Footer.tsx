@@ -61,7 +61,7 @@ export default async function Footer({
               {hasProjects && <li><a href={href('/proyectos')} className={link}>{t.projects}</a></li>}
               {hasPosts && <li><a href={href('/blog')} className={link}>{t.blog}</a></li>}
               <li><a href={href('/sobre-mi')} className={link}>{t.about}</a></li>
-              <li><a href={href('/servicios#licencias')} className={link}>{t.licenses}</a></li>
+              <li><a href={href('/servicios#catalogo-software')} className={link}>{t.licenses}</a></li>
               <li><a href={href('/sobre-mi#proceso')} className={link}>{t.process}</a></li>
               <li><a href={href('/contacto#faq')} className={link}>{t.faq}</a></li>
             </ul>

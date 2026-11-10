@@ -46,6 +46,8 @@ export interface Platform {
   logo?: string | null;
   url?: string | null;
   price?: string | null;
+  /** Sección del catálogo (cine, deportes, musica, ia, gaming, software). */
+  section?: string | null;
   order: number;
   active: boolean;
 }
@@ -59,6 +61,7 @@ export interface License {
   image?: string | null;
   price?: string | null;
   features?: string | null;
+  section?: string | null;
   order: number;
   active: boolean;
 }
