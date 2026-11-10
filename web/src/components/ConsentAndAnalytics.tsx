@@ -52,7 +52,8 @@ export default function ConsentAndAnalytics() {
     if (isAdmin) return;
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
-      if (a && WHATSAPP_RE.test(a.href)) track('whatsapp_click');
+      // data-track-label: qué app se pidió (para ver en el panel lo más pedido).
+      if (a && WHATSAPP_RE.test(a.href)) track('whatsapp_click', undefined, a.dataset.trackLabel);
     };
     document.addEventListener('click', onClick, { capture: true });
     return () => document.removeEventListener('click', onClick, { capture: true });

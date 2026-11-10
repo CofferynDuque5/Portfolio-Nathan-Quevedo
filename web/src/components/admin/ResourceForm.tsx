@@ -131,6 +131,8 @@ function FieldControl({
         />
       ) : field.type === 'relation' && field.relation ? (
         <RelationSelect field={field} register={register} watch={watch} setValue={setValue} />
+      ) : field.type === 'multirelation' && field.relation ? (
+        <MultiRelation field={field} register={register} watch={watch} setValue={setValue} />
       ) : field.type === 'date' ? (
         <input type="date" className="field" {...register(field.name, { required: field.required })} />
       ) : field.type === 'select' ? (
@@ -225,5 +227,88 @@ function RelationSelect({
         </option>
       ))}
     </select>
+  );
+}
+
+/**
+ * Varios registros de otro recurso (ej: las plataformas de un combo). Se
+ * guarda como ids separados por comas ("1,2,5"), en el orden en que se marcan.
+ */
+function MultiRelation({
+  field,
+  register,
+  watch,
+  setValue,
+}: {
+  field: FieldDef;
+  register: any;
+  watch: any;
+  setValue: any;
+}) {
+  const [options, setOptions] = useState<{ value: string; label: string; image?: string }[] | null>(null);
+  const { resource, labelKey, imageKey } = field.relation!;
+
+  useEffect(() => {
+    let alive = true;
+    api
+      .list(resource, { perPage: 100, sortBy: 'order', sortDir: 'asc' })
+      .then((res) => {
+        if (alive)
+          setOptions(
+            res.data.map((r: any) => ({
+              value: String(r.id),
+              label: String(r[labelKey]),
+              image: imageKey ? r[imageKey] ?? undefined : undefined,
+            }))
+          );
+      })
+      .catch(() => alive && setOptions([]));
+    return () => {
+      alive = false;
+    };
+  }, [resource, labelKey, imageKey]);
+
+  const selected: string[] = String(watch(field.name) ?? '')
+    .split(',')
+    .map((v: string) => v.trim())
+    .filter(Boolean);
+  const toggle = (value: string) => {
+    const next = selected.includes(value) ? selected.filter((v) => v !== value) : [...selected, value];
+    setValue(field.name, next.join(','), { shouldDirty: true });
+  };
+
+  return (
+    <div>
+      <input type="hidden" {...register(field.name, { required: field.required })} />
+      {!options ? (
+        <p className="text-sm text-slate-500">Cargando…</p>
+      ) : (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+          {options.map((o) => {
+            const on = selected.includes(o.value);
+            return (
+              <button
+                key={o.value}
+                type="button"
+                aria-pressed={on}
+                onClick={() => toggle(o.value)}
+                className={`flex items-center gap-2 rounded-lg border p-2 text-left text-sm transition ${
+                  on
+                    ? 'border-brand-500 bg-brand-50 font-semibold dark:bg-brand-500/15'
+                    : 'border-slate-200 hover:border-slate-400 dark:border-white/10'
+                }`}
+              >
+                {o.image && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={o.image} alt="" className="h-7 w-12 shrink-0 rounded object-cover" />
+                )}
+                <span className="min-w-0 truncate">{o.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <p className="mt-2 text-xs text-slate-500">{selected.length} seleccionadas</p>
+    </div>
   );
 }

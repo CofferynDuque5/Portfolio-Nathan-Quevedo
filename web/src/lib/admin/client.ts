@@ -33,6 +33,15 @@ export interface AnalyticsSummary {
   sources: AnalyticsRow[];
   devices: AnalyticsRow[];
   browsers: AnalyticsRow[];
+  /** Fichas del catálogo más vistas (slug), en visitas. */
+  itemViews: AnalyticsRow[];
+  /** Apps más pedidas por WhatsApp (nombre), en clics. */
+  itemOrders: AnalyticsRow[];
+  searches: AnalyticsRow[];
+  /** Búsquedas sin resultado: lo que te piden y no tienes. */
+  emptySearches: AnalyticsRow[];
+  /** Visitas por hora del día (UTC), 24 valores. */
+  hours: number[];
 }
 
 /** Campos traducibles de un registro y sus valores guardados. */
@@ -114,6 +123,8 @@ export const api = {
     request<{ data: T }>(`/admin/${resource}/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
   toggle: (resource: string, id: number) =>
     request(`/admin/${resource}/${id}/toggle`, { method: 'PATCH' }),
+  feature: (resource: string, id: number) =>
+    request(`/admin/${resource}/${id}/feature`, { method: 'PATCH' }),
   publish: <T = any>(resource: string, id: number, published: boolean) =>
     request<{ data: T }>(`/admin/${resource}/${id}/publish`, {
       method: 'PATCH',

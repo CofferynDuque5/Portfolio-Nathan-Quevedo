@@ -25,7 +25,7 @@ export const LOCALE_META: Record<Locale, { name: string; short: string; intl: st
 /** Primer segmento de cada página en cada idioma (el español es la ruta real). */
 const ROUTE_SEGMENTS: Record<Locale, Record<string, string>> = {
   es: {},
-  en: { servicios: 'services', proyectos: 'projects', 'sobre-mi': 'about', contacto: 'contact' },
+  en: { servicios: 'services', proyectos: 'projects', 'sobre-mi': 'about', contacto: 'contact', catalogo: 'catalog' },
 };
 
 export function isLocale(value: string | null | undefined): value is Locale {

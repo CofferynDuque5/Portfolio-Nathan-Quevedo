@@ -1,4 +1,4 @@
-import { Post, PostLink, PostSummary, Project, ProjectLink, ProjectSummary, SiteContent } from './types';
+import { Combo, License, Platform, Post, PostLink, PostSummary, Project, ProjectLink, ProjectSummary, SiteContent } from './types';
 import { fallbackContent } from './fallback';
 import { isProfileUrl } from './utils';
 import { DEFAULT_LOCALE, Locale } from '@/i18n/config';
@@ -148,6 +148,44 @@ export async function getPost(slug: string, locale?: Locale): Promise<PostPage |
     });
     if (!res.ok) return null;
     return (await res.json()) as PostPage;
+  } catch {
+    return null;
+  }
+}
+
+export type CatalogItemPage =
+  | { kind: 'platform'; item: Platform; combos: Combo[] }
+  | { kind: 'license'; item: License; combos: Combo[] };
+
+/** Ficha de una app activa del catálogo; null si no existe o está oculta. */
+export async function getCatalogItem(slug: string, locale?: Locale): Promise<CatalogItemPage | null> {
+  try {
+    const res = await fetch(`${API_URL}/api/public/catalog/${encodeURIComponent(slug)}${lang(locale)}`, {
+      cache: 'no-store',
+      headers: internalHeaders(),
+    });
+    if (!res.ok) return null;
+    return (await res.json()).data as CatalogItemPage;
+  } catch {
+    return null;
+  }
+}
+
+export interface ComboPage {
+  kind: 'combo';
+  item: Combo;
+  platforms: Platform[];
+}
+
+/** Ficha de un combo activo con sus plataformas; null si no existe o está oculto. */
+export async function getCombo(slug: string, locale?: Locale): Promise<ComboPage | null> {
+  try {
+    const res = await fetch(`${API_URL}/api/public/combos/${encodeURIComponent(slug)}${lang(locale)}`, {
+      cache: 'no-store',
+      headers: internalHeaders(),
+    });
+    if (!res.ok) return null;
+    return (await res.json()).data as ComboPage;
   } catch {
     return null;
   }

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { getPosts, getProjects, SITE_URL } from '@/lib/api';
+import { getPosts, getProjects, getSiteContent, SITE_URL } from '@/lib/api';
 import { languageAlternates, LOCALES, localizedPath } from '@/i18n/config';
 
 type Entry = Omit<MetadataRoute.Sitemap[number], 'url'> & { path: string };
@@ -12,7 +12,7 @@ const abs = (p: string) => `${SITE_URL}${p === '/' ? '' : p}`;
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date('2026-07-26');
-  const [projects, posts] = await Promise.all([getProjects(), getPosts()]);
+  const [projects, posts, content] = await Promise.all([getProjects(), getPosts(), getSiteContent()]);
   const newest = (items: { updatedAt: string }[]) =>
     items.reduce<Date | null>((acc, p) => {
       const d = new Date(p.updatedAt);
@@ -41,6 +41,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ]
       : []),
     { path: '/servicios', lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
+    // Fichas del catálogo y combos.
+    ...[...content.platforms, ...content.licenses].map((i): Entry => ({
+      path: `/catalogo/${i.slug}`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    })),
+    ...(content.combos ?? []).map((c): Entry => ({
+      path: `/catalogo/combos/${c.slug}`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    })),
     { path: '/sobre-mi', lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
     { path: '/contacto', lastModified: now, changeFrequency: 'yearly', priority: 0.7 },
   ];

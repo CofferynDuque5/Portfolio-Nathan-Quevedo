@@ -44,6 +44,7 @@ export const getSiteContent = asyncHandler(async (req: Request, res: Response) =
     }),
     prisma.testimonial.findMany({ where: { active: true }, orderBy: { order: 'asc' } }),
     prisma.post.count({ where: { status: 'PUBLISHED', publishedAt: { lte: new Date() } } }),
+    prisma.combo.findMany({ where: { active: true }, orderBy: { order: 'asc' } }),
   ]);
 
   const tr = <T extends { id: number }>(resource: string, rows: T[], nested = false) =>
@@ -79,6 +80,7 @@ export const getSiteContent = asyncHandler(async (req: Request, res: Response) =
     tr('projects', raw[12], true),
     tr('testimonials', raw[13]),
   ]);
+  const combos = await tr('combos', raw[15]);
 
   const settings: Record<string, string> = {};
   for (const row of settingsRows) settings[row.key] = row.value;
@@ -98,7 +100,50 @@ export const getSiteContent = asyncHandler(async (req: Request, res: Response) =
     projects,
     hasPosts: raw[14] > 0,
     testimonials,
+    combos,
     settings,
+  });
+});
+
+/**
+ * GET /api/public/catalog/:slug?lang=en — ficha de una app del catálogo
+ * (plataforma o licencia activa) con los combos en los que aparece.
+ */
+export const getCatalogItem = asyncHandler(async (req: Request, res: Response) => {
+  const locale = parseLocale(req.query.lang);
+  const slug = String(req.params.slug);
+  const platform = await prisma.platform.findFirst({ where: { slug, active: true } });
+  if (platform) {
+    const combos = (await prisma.combo.findMany({ where: { active: true }, orderBy: { order: 'asc' } })).filter(
+      (c) => c.platformIds.split(',').includes(String(platform.id))
+    );
+    res.json({
+      data: {
+        kind: 'platform',
+        item: await translateRecord(locale, 'platforms', platform),
+        combos: await translateRecords(locale, 'combos', combos),
+      },
+    });
+    return;
+  }
+  const license = await prisma.license.findFirst({ where: { slug, active: true } });
+  if (!license) throw new HttpError(404, 'No encontrado.');
+  res.json({ data: { kind: 'license', item: await translateRecord(locale, 'licenses', license), combos: [] } });
+});
+
+/** GET /api/public/combos/:slug?lang=en — ficha de un combo con sus plataformas. */
+export const getCombo = asyncHandler(async (req: Request, res: Response) => {
+  const locale = parseLocale(req.query.lang);
+  const combo = await prisma.combo.findFirst({ where: { slug: String(req.params.slug), active: true } });
+  if (!combo) throw new HttpError(404, 'No encontrado.');
+  const ids = combo.platformIds.split(',').map(Number).filter(Boolean);
+  const platforms = await prisma.platform.findMany({ where: { id: { in: ids }, active: true }, orderBy: { order: 'asc' } });
+  res.json({
+    data: {
+      kind: 'combo',
+      item: await translateRecord(locale, 'combos', combo),
+      platforms: await translateRecords(locale, 'platforms', platforms),
+    },
   });
 });
 

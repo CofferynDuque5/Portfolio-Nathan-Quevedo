@@ -78,7 +78,7 @@ export default async function HomePage() {
       <main id="contenido" tabIndex={-1} className="outline-none">
         <Hero slides={content.heroSlides} tagline={s.tagline} tiles={tiles} stats={stats} />
         <HowToOrder />
-        <Catalog platforms={content.platforms} licenses={content.licenses} whatsapp={s.whatsapp} />
+        <Catalog platforms={content.platforms} licenses={content.licenses} combos={content.combos} whatsapp={s.whatsapp} />
         <Services services={content.services} whatsapp={s.whatsapp} />
         <About title={s.aboutTitle || t.about.titleFor(siteName)} text={s.aboutText || ''} settings={s} />
         <FeaturedProjects projects={content.projects} />
@@ -90,7 +90,7 @@ export default async function HomePage() {
         />
         <BannerCTA banner={content.banners[0]} />
       </main>
-      <Footer siteName={siteName} tagline={s.tagline} social={content.socialLinks} {...menuFlags(content)} />
+      <Footer siteName={siteName} tagline={s.tagline} social={content.socialLinks} whatsapp={s.whatsapp} hasCombos={Boolean(content.combos?.length)} {...menuFlags(content)} />
       <FloatingWhatsApp phone={s.whatsapp} />
     </>
   );

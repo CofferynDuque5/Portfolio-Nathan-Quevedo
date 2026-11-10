@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
+import Logo from '@/components/Logo';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n/client';
 import { LOCALES, LOCALE_META, switchLocalePath } from '@/i18n/config';
@@ -60,18 +61,8 @@ export default function Navbar({
         {t.nav.skipToContent}
       </a>
       <nav className="container-x flex h-16 items-center justify-between">
-        <a
-          href={href('/')}
-          className={cn('flex items-center gap-2.5 font-display text-[0.95rem] font-semibold tracking-tight', onDark && 'text-white')}
-        >
-          {/* Marca: una pantalla pequeña con la inicial. */}
-          <span aria-hidden className={cn(
-              'grid h-7 w-10 place-items-center rounded-md bg-ink text-xs font-bold text-signal ring-2',
-              onDark ? 'ring-white/25' : 'ring-ink/10 dark:ring-white/20'
-            )}>
-            {siteName.charAt(0)}
-          </span>
-          {siteName}
+        <a href={href('/')} aria-label={siteName} className={cn('flex items-center', onDark && 'text-white')}>
+          <Logo name={siteName} tag={t.nav.brandTag} onDark={onDark} />
         </a>
 
         <div className="hidden items-center gap-1 lg:flex">

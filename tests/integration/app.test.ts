@@ -613,4 +613,87 @@ describe('app completa', { skip: TEST_DB_URL ? false : 'define TEST_DATABASE_URL
       }
     });
   });
+
+  describe('catálogo: fichas, combos, buscador y panel', () => {
+    test('la ficha de una app tiene duración, perfiles y el pedido dice que viene del catálogo', async () => {
+      const item = await api('/public/catalog/netflix');
+      assert.equal(item.status, 200);
+      assert.equal(item.body.data.kind, 'platform');
+      assert.ok(item.body.data.combos.length > 0, 'Netflix está en los combos de ejemplo');
+      const fiche = await page('/catalogo/netflix');
+      assert.equal(fiche.status, 200);
+      assert.match(fiche.html, /<h1[^>]*>Netflix<\/h1>/);
+      assert.ok(fiche.html.includes('3 meses'), 'duraciones por defecto');
+      assert.ok(fiche.html.includes('Cuenta completa'), 'perfiles en streaming');
+      assert.ok(fiche.html.includes(encodeURIComponent('Hola, vengo del catálogo de servicios.')), 'mensaje con origen');
+      assert.ok(fiche.html.includes('https://nvstreaming.nvcorx.com/'), 'enlace a la tienda en streaming');
+      assert.equal((await page('/catalogo/no-existe')).status, 404);
+      const en = await page('/en/catalog/netflix');
+      assert.equal(en.status, 200);
+      assert.ok(en.html.includes(encodeURIComponent("Hi, I'm coming from your service catalog.")));
+    });
+
+    test('los combos de ejemplo tienen ficha y salen en el catálogo', async () => {
+      const combos = await api('/public/combos');
+      assert.equal(combos.status, 200);
+      assert.ok(combos.body.data.length >= 2);
+      const slug = combos.body.data[0].slug;
+      const combo = await api(`/public/combos/${slug}`);
+      assert.ok(combo.body.data.platforms.length >= 2);
+      const fiche = await page(`/catalogo/combos/${slug}`);
+      assert.equal(fiche.status, 200);
+      assert.ok(fiche.html.includes(encodeURIComponent('Quiero pedir este combo')));
+      const home = await page('/');
+      assert.ok(home.html.includes('id="catalogo-combos"'));
+      assert.ok(home.html.includes('Busca una app'), 'buscador');
+    });
+
+    test('un combo necesita dos plataformas distintas', async () => {
+      const bad = await api('/admin/combos', { method: 'POST', auth: true, body: json({ name: 'Solo uno', platformIds: '1,1' }) });
+      assert.equal(bad.status, 400);
+    });
+
+    test('destacar y ocultar desde el panel cambia el sitio', async () => {
+      const list = await api('/admin/platforms?perPage=100', { auth: true });
+      const hbo = list.body.data.find((p: { slug: string }) => p.slug === 'hbo-max');
+      assert.ok(hbo);
+      assert.equal((await api(`/admin/platforms/${hbo.id}/feature`, { method: 'PATCH' })).status, 401);
+      assert.equal((await api(`/admin/platforms/${hbo.id}/feature`, { method: 'PATCH', auth: true })).status, 200);
+      let pub = (await api('/public/platforms')).body.data;
+      assert.ok(pub.find((p: { slug: string }) => p.slug === 'hbo-max').featured);
+      await api(`/admin/platforms/${hbo.id}/toggle`, { method: 'PATCH', auth: true });
+      pub = (await api('/public/platforms')).body.data;
+      assert.ok(!pub.some((p: { slug: string }) => p.slug === 'hbo-max'), 'oculto');
+      assert.equal((await page('/catalogo/hbo-max')).status, 404);
+      await api(`/admin/platforms/${hbo.id}/toggle`, { method: 'PATCH', auth: true });
+      await api(`/admin/platforms/${hbo.id}/feature`, { method: 'PATCH', auth: true });
+    });
+
+    test('las métricas cuentan lo pedido y lo buscado, sin datos personales', async () => {
+      const ids = { visitorId: 'visitor-cat-0001', sessionId: 'session-cat-0001' };
+      const send = (body: object) => api('/public/track', { method: 'POST', body: json({ ...ids, ...body }) });
+      await send({ type: 'pageview', path: '/catalogo/netflix' });
+      await send({ type: 'pageview', path: '/en/catalog/spotify' });
+      await send({ type: 'whatsapp_click', path: '/catalogo/netflix', label: 'Netflix' });
+      await send({ type: 'search_empty', path: '/', label: 'Crunchyroll' });
+      await send({ type: 'search', path: '/', label: 'mi numero 8095551234' });
+      const summary = (await api('/admin/analytics?days=7', { auth: true })).body;
+      // Cada ficha cuenta aparte (no se agrupan todas bajo la misma).
+      for (const slug of ['netflix', 'spotify']) {
+        assert.ok(summary.itemViews.some((r: { label: string }) => r.label === slug), slug);
+      }
+      assert.ok(summary.itemOrders.some((r: { label: string }) => r.label === 'Netflix'));
+      assert.ok(summary.emptySearches.some((r: { label: string }) => r.label === 'crunchyroll'));
+      assert.ok(!JSON.stringify(summary.searches).includes('8095551234'));
+      assert.equal(summary.hours.length, 24);
+    });
+
+    test('el pie lleva la tienda y el crédito de la desarrolladora al final', async () => {
+      const home = await page('/');
+      const footer = home.html.slice(home.html.lastIndexOf('<footer'));
+      assert.ok(footer.includes('href="https://nvstreaming.nvcorx.com/"'));
+      assert.ok(footer.includes('href="https://cofferyncode.nvcorx.com/"'));
+      assert.ok(footer.indexOf('cofferyncode.nvcorx.com') > footer.indexOf('Todos los derechos reservados'));
+    });
+  });
 });

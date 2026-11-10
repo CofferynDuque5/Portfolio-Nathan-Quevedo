@@ -11,7 +11,7 @@ import { API_URL } from '@/lib/api';
  */
 
 export type Consent = 'granted' | 'denied';
-export type TrackEvent = 'pageview' | 'whatsapp_click' | 'contact_submit';
+export type TrackEvent = 'pageview' | 'whatsapp_click' | 'contact_submit' | 'search' | 'search_empty';
 
 const CONSENT_KEY = 'nq_consent';
 const VISITOR_KEY = 'nq_vid';
@@ -88,7 +88,7 @@ function sessionSource(): string | null {
 }
 
 /** Envía un evento si hay consentimiento. Nunca lanza errores. */
-export function track(type: TrackEvent, path = window.location.pathname) {
+export function track(type: TrackEvent, path = window.location.pathname, label?: string | null) {
   if (getConsent() !== 'granted') return;
   safe(() => {
     const body = JSON.stringify({
@@ -97,6 +97,7 @@ export function track(type: TrackEvent, path = window.location.pathname) {
       source: sessionSource(),
       visitorId: getOrCreate(localStorage, VISITOR_KEY),
       sessionId: getOrCreate(sessionStorage, SESSION_KEY),
+      label: label ? label.slice(0, 100) : undefined,
     });
     fetch(`${API_URL}/api/public/track`, {
       method: 'POST',

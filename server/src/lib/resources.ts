@@ -2,7 +2,7 @@ import { prisma } from './prisma';
 import { prepareProject, PROJECT_STATUSES } from './projects';
 import { preparePost, POST_STATUSES } from './posts';
 import { prepareTestimonial } from './testimonials';
-import { prepareCatalogItem } from './catalog';
+import { prepareCatalogItem, prepareCombo } from './catalog';
 
 /**
  * Registro central de recursos administrables.
@@ -93,8 +93,8 @@ export const resources: Record<string, ResourceConfig> = {
     model: prisma.platform,
     searchable: ['name', 'slug', 'description'],
     defaultOrderBy: { order: 'asc' },
-    intFields: ['order'],
-    boolFields: ['active'],
+    intFields: ['order', 'maxProfiles'],
+    boolFields: ['active', 'featured'],
     public: true,
     hasActive: true,
     prepare: prepareCatalogItem,
@@ -104,10 +104,20 @@ export const resources: Record<string, ResourceConfig> = {
     searchable: ['name', 'slug', 'type', 'description'],
     defaultOrderBy: { order: 'asc' },
     intFields: ['order'],
-    boolFields: ['active'],
+    boolFields: ['active', 'featured'],
     public: true,
     hasActive: true,
     prepare: prepareCatalogItem,
+  },
+  combos: {
+    model: prisma.combo,
+    searchable: ['name', 'slug', 'description'],
+    defaultOrderBy: { order: 'asc' },
+    intFields: ['order', 'maxProfiles'],
+    boolFields: ['active', 'featured'],
+    public: true,
+    hasActive: true,
+    prepare: prepareCombo,
   },
   faqs: {
     model: prisma.faq,

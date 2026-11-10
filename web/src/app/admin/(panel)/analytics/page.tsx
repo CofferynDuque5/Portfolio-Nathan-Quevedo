@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Eye, MousePointerClick, Percent, Send, Users } from 'lucide-react';
+import { Clock, Eye, Lightbulb, MousePointerClick, Percent, Search, Send, ShoppingBag, Users } from 'lucide-react';
 import { api, AnalyticsRow, AnalyticsSummary } from '@/lib/admin/client';
 import { CardSkeleton, Skeleton } from '@/components/admin/Skeleton';
 import { cn } from '@/lib/utils';
@@ -30,10 +30,24 @@ function niceMax(n: number) {
   return (steps.find((s) => s * pow >= n) ?? 10) * pow;
 }
 
+/** Las horas se guardan en UTC; el negocio trabaja en hora de Venezuela (UTC-4). */
+const TZ_OFFSET = -4;
+const hourLabel = (h: number) => {
+  const suffix = h < 12 ? 'a. m.' : 'p. m.';
+  return `${h % 12 === 0 ? 12 : h % 12} ${suffix}`;
+};
+
 export default function AnalyticsPage() {
   const [days, setDays] = useState(30);
   const [data, setData] = useState<AnalyticsSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // slug -> nombre, para mostrar las fichas por su nombre.
+  const [names, setNames] = useState<Record<string, string>>({});
+  useEffect(() => {
+    Promise.all(['platforms', 'licenses', 'combos'].map((r) => api.list(r, { perPage: 100 }).catch(() => ({ data: [] as any[] }))))
+      .then((lists) => setNames(Object.fromEntries(lists.flatMap((l) => l.data.map((r: any) => [r.slug, r.name])))))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -62,7 +76,7 @@ export default function AnalyticsPage() {
       {/* Cabecera + filtro de periodo */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Métricas</h1>
+          <h1 className="text-2xl font-bold">Tráfico y resultados</h1>
           <p className="mt-1 max-w-xl text-sm text-slate-500">
             Solo se mide a quien acepta el aviso de privacidad, así que las cifras son menores que el
             tráfico real. Días en hora UTC.
@@ -110,8 +124,46 @@ export default function AnalyticsPage() {
         {!data ? <Skeleton className="mt-4 h-56 w-full" /> : <DailyChart series={data.series} />}
       </section>
 
-      {/* Desgloses */}
+      {/* Lo que funciona */}
+      <h2 className="mt-10 text-lg font-bold">Lo que funciona</h2>
+      <p className="mt-1 max-w-2xl text-sm text-slate-500">
+        Qué apps se miran, cuáles se piden por WhatsApp y qué busca la gente en el catálogo. Lo que
+        buscan y no encuentran es una buena pista de qué añadir.
+      </p>
+      <Insights data={data} names={names} />
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <Breakdown
+          title="Apps más pedidas por WhatsApp"
+          unit="clics"
+          rows={data?.itemOrders}
+          format={(l) => l || 'Botón general de WhatsApp'}
+        />
+        <Breakdown
+          title="Fichas más vistas"
+          unit="visitas"
+          rows={data?.itemViews}
+          format={(l) => names[l ?? ''] ?? l ?? ''}
+        />
+        <Breakdown title="Lo que más buscan" unit="visitas" rows={data?.searches} format={(l) => l ?? ''} />
+        <Breakdown
+          title="Buscan y no encuentran"
+          unit="visitas"
+          rows={data?.emptySearches}
+          format={(l) => l ?? ''}
+          empty="Nadie se ha quedado sin encontrar lo que buscaba."
+        />
+      </div>
+      <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-white/10 dark:bg-white/[0.02]">
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-semibold">Horas con más visitas</h2>
+          <span className="text-xs text-slate-400">hora de Venezuela</span>
+        </div>
+        {!data ? <Skeleton className="mt-4 h-40 w-full" /> : <HoursChart hours={data.hours} />}
+      </section>
+
+      {/* Desgloses */}
+      <h2 className="mt-10 text-lg font-bold">De dónde llegan</h2>
+      <div className="mt-4 grid gap-6 lg:grid-cols-2">
         <Breakdown
           title="Páginas más vistas"
           unit="vistas"
@@ -240,17 +292,93 @@ function DailyChart({ series }: { series: AnalyticsSummary['series'] }) {
   );
 }
 
+/** Visitas por hora local (24 barras). */
+function HoursChart({ hours }: { hours: number[] }) {
+  const local = Array.from({ length: 24 }, (_, h) => hours[(h - TZ_OFFSET + 24) % 24] ?? 0);
+  const max = Math.max(1, ...local);
+  const best = local.indexOf(Math.max(...local));
+  if (local.every((v) => v === 0)) return <p className="mt-4 text-sm text-slate-400">Sin datos en este periodo.</p>;
+  return (
+    <div className="mt-4">
+      <div className="flex h-36 items-end gap-[3px]">
+        {local.map((v, h) => (
+          <span
+            key={h}
+            title={`${hourLabel(h)}: ${nf.format(v)} visitas`}
+            className={cn('block min-w-0 flex-1 rounded-t-[3px]', h === best ? 'bg-signal' : 'bg-brand-500/70 dark:bg-brand-400/70')}
+            style={{ height: `${(v / max) * 100}%`, minHeight: v ? 2 : 0 }}
+          />
+        ))}
+      </div>
+      <div className="mt-1 flex justify-between text-xs text-slate-400">
+        <span>12 a. m.</span>
+        <span>6 a. m.</span>
+        <span>12 p. m.</span>
+        <span>6 p. m.</span>
+        <span>11 p. m.</span>
+      </div>
+    </div>
+  );
+}
+
+/** Tres conclusiones rápidas: lo más pedido, lo que falta y la mejor hora. */
+function Insights({ data, names }: { data: AnalyticsSummary | null; names: Record<string, string> }) {
+  if (!data) return <div className="mt-4 grid gap-4 sm:grid-cols-3">{[0, 1, 2].map((i) => <CardSkeleton key={i} />)}</div>;
+  const top = data.itemOrders.find((r) => r.label);
+  const view = data.itemViews[0];
+  const missing = data.emptySearches[0];
+  const local = Array.from({ length: 24 }, (_, h) => data.hours[(h - TZ_OFFSET + 24) % 24] ?? 0);
+  const peak = Math.max(...local);
+  const cards = [
+    {
+      icon: ShoppingBag,
+      label: 'Lo más pedido',
+      value: top?.label ?? (view ? names[view.label ?? ''] ?? view.label : null),
+      note: top ? `${nf.format(top.value)} clics en WhatsApp` : view ? 'la ficha más vista' : 'Aún sin pedidos medidos',
+    },
+    {
+      icon: Search,
+      label: 'Lo que buscan y no tienes',
+      value: missing?.label ?? null,
+      note: missing ? `${nf.format(missing.value)} ${missing.value === 1 ? 'visita' : 'visitas'}: ¿lo añades?` : 'Nada por ahora',
+    },
+    {
+      icon: Clock,
+      label: 'Mejor hora para publicar',
+      value: peak ? hourLabel(local.indexOf(peak)) : null,
+      note: peak ? 'cuando más gente entra al catálogo' : 'Aún sin visitas',
+    },
+  ];
+  return (
+    <div className="mt-4 grid gap-4 sm:grid-cols-3">
+      {cards.map((c) => (
+        <div key={c.label} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-white/[0.02]">
+          <div className="flex items-center gap-2 text-sm text-slate-500">
+            <c.icon size={16} className="text-slate-400" /> {c.label}
+          </div>
+          <div className="mt-2 truncate text-xl font-bold">{c.value ?? '—'}</div>
+          <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+            <Lightbulb size={12} className="shrink-0 text-amber-500" /> {c.note}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** Lista con barra proporcional (una sola tonalidad: la magnitud manda). */
 function Breakdown({
   title,
   unit,
   rows,
   format,
+  empty = 'Sin datos en este periodo.',
 }: {
   title: string;
   unit: string;
   rows?: AnalyticsRow[];
   format: (label: string | null) => string;
+  empty?: string;
 }) {
   const max = Math.max(1, ...(rows ?? []).map((r) => r.value));
   return (
@@ -264,7 +392,7 @@ function Breakdown({
           {[0, 1, 2].map((i) => <Skeleton key={i} className="h-7 w-full" />)}
         </div>
       ) : rows.length === 0 ? (
-        <p className="mt-4 text-sm text-slate-400">Sin datos en este periodo.</p>
+        <p className="mt-4 text-sm text-slate-400">{empty}</p>
       ) : (
         <ul className="mt-4 space-y-2">
           {rows.map((r) => (

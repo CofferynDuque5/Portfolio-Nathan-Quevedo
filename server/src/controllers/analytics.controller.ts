@@ -12,7 +12,7 @@ import { AuthRequest } from '../middleware/auth';
  * - Los identificadores son aleatorios y los genera el navegador.
  */
 
-export const EVENT_TYPES = ['pageview', 'whatsapp_click', 'contact_submit'] as const;
+export const EVENT_TYPES = ['pageview', 'whatsapp_click', 'contact_submit', 'search', 'search_empty'] as const;
 const CONVERSIONS = ['whatsapp_click', 'contact_submit'] as const;
 
 /** Conservación máxima de los eventos (13 meses). */
@@ -27,6 +27,8 @@ const trackSchema = z.object({
   source: z.string().trim().toLowerCase().max(100).nullish(),
   visitorId: idSchema,
   sessionId: idSchema,
+  /** App pedida por WhatsApp o texto buscado (sin datos personales). */
+  label: z.string().trim().max(100).nullish(),
 });
 
 export function detectDevice(ua: string): 'mobile' | 'tablet' | 'desktop' {
@@ -58,6 +60,16 @@ export const track = asyncHandler(async (req: Request, res: Response) => {
     return;
   }
   const { type, path, source, visitorId, sessionId } = parsed.data;
+  // Las búsquedas se guardan en minúsculas y sin dígitos largos (teléfonos, correos...).
+  let label = parsed.data.label || null;
+  if (label && type.startsWith('search')) {
+    label = label.toLowerCase().replace(/\s+/g, ' ').slice(0, 60);
+    if (/\d{5,}|@/.test(label)) label = null;
+  }
+  if ((type === 'search' || type === 'search_empty') && !label) {
+    res.status(204).end();
+    return;
+  }
   await prisma.analyticsEvent.create({
     data: {
       type,
@@ -68,6 +80,7 @@ export const track = asyncHandler(async (req: Request, res: Response) => {
       browser: detectBrowser(ua),
       visitorId,
       sessionId,
+      label,
     },
   });
   res.status(204).end();
@@ -94,7 +107,7 @@ export const summary = asyncHandler(async (req: AuthRequest, res: Response) => {
   today.setUTCHours(0, 0, 0, 0);
   const since = new Date(today.getTime() - (days - 1) * 86_400_000);
 
-  const [totals, conversionRows, convertingSessions, daily, pages, sources, devices, browsers] =
+  const [totals, conversionRows, convertingSessions, daily, pages, sources, devices, browsers, itemViews, itemOrders, searches, emptySearches, hours] =
     await Promise.all([
       prisma.$queryRaw<{ pageviews: bigint; visitors: bigint; sessions: bigint }[]>`
         SELECT COUNT(*) AS pageviews, COUNT(DISTINCT visitorId) AS visitors,
@@ -129,6 +142,30 @@ export const summary = asyncHandler(async (req: AuthRequest, res: Response) => {
         SELECT browser AS label, COUNT(DISTINCT sessionId) AS value FROM analytics_events
         WHERE type = 'pageview' AND createdAt >= ${since}
         GROUP BY browser ORDER BY value DESC LIMIT 6`,
+      // Lo que funciona: fichas más vistas, apps más pedidas y búsquedas.
+      prisma.$queryRaw<{ label: string; value: bigint }[]>`
+        SELECT SUBSTRING_INDEX(path, '/', -1) AS label, COUNT(DISTINCT sessionId) AS value
+        FROM analytics_events
+        WHERE type = 'pageview' AND createdAt >= ${since}
+          AND (path LIKE '/catalogo/%' OR path LIKE '/en/catalog/%')
+        GROUP BY SUBSTRING_INDEX(path, '/', -1) ORDER BY value DESC LIMIT 15`,
+      prisma.$queryRaw<{ label: string | null; value: bigint }[]>`
+        SELECT label, COUNT(*) AS value FROM analytics_events
+        WHERE type = 'whatsapp_click' AND createdAt >= ${since}
+        GROUP BY label ORDER BY value DESC LIMIT 15`,
+      prisma.$queryRaw<{ label: string; value: bigint }[]>`
+        SELECT label, COUNT(DISTINCT sessionId) AS value FROM analytics_events
+        WHERE type = 'search' AND label IS NOT NULL AND createdAt >= ${since}
+        GROUP BY label ORDER BY value DESC LIMIT 15`,
+      prisma.$queryRaw<{ label: string; value: bigint }[]>`
+        SELECT label, COUNT(DISTINCT sessionId) AS value FROM analytics_events
+        WHERE type = 'search_empty' AND label IS NOT NULL AND createdAt >= ${since}
+        GROUP BY label ORDER BY value DESC LIMIT 15`,
+      // Hora del día (UTC) en que más se visita.
+      prisma.$queryRaw<{ h: number | bigint; value: bigint }[]>`
+        SELECT HOUR(createdAt) AS h, COUNT(DISTINCT sessionId) AS value FROM analytics_events
+        WHERE type = 'pageview' AND createdAt >= ${since}
+        GROUP BY h ORDER BY h`,
     ]);
 
   // Serie diaria completa (días sin visitas = 0).
@@ -162,5 +199,10 @@ export const summary = asyncHandler(async (req: AuthRequest, res: Response) => {
     sources: list(sources),
     devices: list(devices),
     browsers: list(browsers),
+    itemViews: list(itemViews),
+    itemOrders: list(itemOrders),
+    searches: list(searches),
+    emptySearches: list(emptySearches),
+    hours: Array.from({ length: 24 }, (_, h) => num(hours.find((r) => num(r.h) === h)?.value)),
   });
 });

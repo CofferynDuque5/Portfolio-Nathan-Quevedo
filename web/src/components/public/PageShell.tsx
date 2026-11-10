@@ -27,7 +27,7 @@ export default function PageShell({
       {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />}
       <Navbar siteName={siteName} {...menuFlags(content)} />
       <main id="contenido" tabIndex={-1} className="pb-24 outline-none sm:pb-32">{children}</main>
-      <Footer siteName={siteName} tagline={s.tagline} social={content.socialLinks} {...menuFlags(content)} />
+      <Footer siteName={siteName} tagline={s.tagline} social={content.socialLinks} whatsapp={s.whatsapp} hasCombos={Boolean(content.combos?.length)} {...menuFlags(content)} />
       <FloatingWhatsApp phone={s.whatsapp} />
     </>
   );

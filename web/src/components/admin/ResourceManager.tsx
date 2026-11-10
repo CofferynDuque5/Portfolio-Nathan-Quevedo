@@ -55,6 +55,17 @@ export default function ResourceManager({ def }: { def: ResourceDef }) {
     setCanTranslate(false);
   }, [editing?.id]);
   const [creating, setCreating] = useState(false);
+  // ?edit=ID (desde "Gestionar catálogo"): abre ese registro para editarlo; ?new=1 abre uno nuevo.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const id = Number(params.get('edit'));
+    if (params.get('new')) setCreating(true);
+    if (!id) return;
+    api
+      .get(def.key, id)
+      .then((res) => setEditing(res.data))
+      .catch(() => {});
+  }, [def.key]);
   const [saving, setSaving] = useState(false);
   const [toDelete, setToDelete] = useState<any | null>(null);
   const [deleting, setDeleting] = useState(false);

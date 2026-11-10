@@ -112,6 +112,21 @@ export const toggle = asyncHandler(async (req: AuthRequest, res: Response) => {
   res.json({ data: sanitize(req.params.resource, record) });
 });
 
+/** PATCH /api/admin/:resource/:id/feature — destacar / quitar de destacados. */
+export const feature = asyncHandler(async (req: AuthRequest, res: Response) => {
+  const config = resolveResource(req.params.resource);
+  if (!config.boolFields?.includes('featured')) {
+    throw new HttpError(400, 'Este recurso no admite destacados.');
+  }
+  const current = await config.model.findUnique({ where: { id: Number(req.params.id) } });
+  if (!current) throw new HttpError(404, 'Registro no encontrado.');
+  const record = await config.model.update({
+    where: { id: Number(req.params.id) },
+    data: { featured: !current.featured },
+  });
+  res.json({ data: sanitize(req.params.resource, record) });
+});
+
 /** DELETE /api/admin/:resource/:id */
 export const remove = asyncHandler(async (req: AuthRequest, res: Response) => {
   const config = resolveResource(req.params.resource);

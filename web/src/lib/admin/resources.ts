@@ -14,7 +14,8 @@ export type FieldType =
   | 'select'
   | 'password'
   | 'date'
-  | 'relation';
+  | 'relation'
+  | 'multirelation';
 
 export interface FieldDef {
   name: string;
@@ -27,7 +28,7 @@ export interface FieldDef {
   full?: boolean; // ocupa todo el ancho del formulario
   rows?: number; // alto de los textarea
   /** type 'relation': recurso de la API que da las opciones y campo a mostrar. */
-  relation?: { resource: string; labelKey: string };
+  relation?: { resource: string; labelKey: string; imageKey?: string };
 }
 
 export interface ColumnDef {
@@ -86,6 +87,29 @@ const sectionField: FieldDef = {
 };
 
 const orderField: FieldDef = { name: 'order', label: 'Orden', type: 'number', placeholder: '0' };
+const featuredField: FieldDef = { name: 'featured', label: 'Destacado (sale primero, con estrella)', type: 'boolean' };
+const detailsField: FieldDef = {
+  name: 'details',
+  label: 'Información ampliada (ficha)',
+  type: 'textarea',
+  full: true,
+  rows: 6,
+  help: 'Se muestra en la ficha de la app. Admite Markdown sencillo: **negrita**, listas con "- " y enlaces.',
+};
+const durationsField: FieldDef = {
+  name: 'durations',
+  label: 'Duraciones a elegir',
+  type: 'text',
+  placeholder: '1 mes, 3 meses, 6 meses, 12 meses',
+  help: 'Separadas por comas. Vacío = 1, 3, 6 y 12 meses.',
+};
+const profilesField: FieldDef = {
+  name: 'maxProfiles',
+  label: 'Perfiles máximos',
+  type: 'number',
+  placeholder: 'Según la sección',
+  help: 'Cuántos perfiles se pueden elegir al pedir. 0 = no se eligen. Vacío = 5 en cine y deportes, 0 en el resto.',
+};
 const activeField: FieldDef = { name: 'active', label: 'Activo', type: 'boolean' };
 
 export const RESOURCES: Record<string, ResourceDef> = {
@@ -296,17 +320,22 @@ export const RESOURCES: Record<string, ResourceDef> = {
       { key: 'logo', label: 'Logo', type: 'image' },
       { key: 'name', label: 'Nombre' },
       { key: 'price', label: 'Precio' },
+      { key: 'featured', label: 'Destacada', type: 'boolean' },
       { key: 'active', label: 'Estado', type: 'boolean' },
     ],
     fields: [
       { name: 'name', label: 'Nombre', type: 'text', required: true },
-      { name: 'slug', label: 'Slug', type: 'text', required: true },
+      { name: 'slug', label: 'Slug (dirección de la ficha)', type: 'text', required: true },
       sectionField,
       { name: 'logo', label: 'Logo', type: 'image', full: true },
-      { name: 'description', label: 'Descripción', type: 'textarea', full: true },
-      { name: 'url', label: 'URL', type: 'text' },
+      { name: 'description', label: 'Descripción corta', type: 'textarea', full: true },
+      detailsField,
       { name: 'price', label: 'Precio (texto)', type: 'text' },
+      durationsField,
+      profilesField,
+      { name: 'url', label: 'Web oficial (no se muestra)', type: 'text' },
       orderField,
+      featuredField,
       activeField,
     ],
   },
@@ -321,21 +350,61 @@ export const RESOURCES: Record<string, ResourceDef> = {
     hasActive: true,
     searchable: true,
     columns: [
+      { key: 'image', label: 'Imagen', type: 'image' },
       { key: 'name', label: 'Nombre' },
       { key: 'type', label: 'Tipo', type: 'badge' },
       { key: 'price', label: 'Precio' },
+      { key: 'featured', label: 'Destacada', type: 'boolean' },
       { key: 'active', label: 'Estado', type: 'boolean' },
     ],
     fields: [
       { name: 'name', label: 'Nombre', type: 'text', required: true },
-      { name: 'slug', label: 'Slug', type: 'text', required: true },
+      { name: 'slug', label: 'Slug (dirección de la ficha)', type: 'text', required: true },
       { name: 'type', label: 'Tipo', type: 'text', placeholder: 'Sistema Operativo, Diseño...' },
       sectionField,
       { name: 'image', label: 'Imagen', type: 'image', full: true },
-      { name: 'description', label: 'Descripción', type: 'textarea', full: true },
-      { name: 'features', label: 'Características', type: 'textarea', full: true },
+      { name: 'description', label: 'Descripción corta', type: 'textarea', full: true },
+      { name: 'features', label: 'Qué incluye (una cosa por línea)', type: 'textarea', full: true },
+      detailsField,
       { name: 'price', label: 'Precio (texto)', type: 'text' },
       orderField,
+      featuredField,
+      activeField,
+    ],
+  },
+  combos: {
+    key: 'combos',
+    translatable: true,
+    label: 'Combos',
+    singular: 'Combo',
+    icon: 'Layers',
+    group: 'Catálogo',
+    hasActive: true,
+    searchable: true,
+    columns: [
+      { key: 'name', label: 'Nombre' },
+      { key: 'price', label: 'Precio' },
+      { key: 'featured', label: 'Destacado', type: 'boolean' },
+      { key: 'active', label: 'Estado', type: 'boolean' },
+    ],
+    fields: [
+      { name: 'name', label: 'Nombre', type: 'text', required: true, placeholder: 'Combo Cine' },
+      { name: 'slug', label: 'Slug (dirección de la ficha)', type: 'text', required: true, placeholder: 'combo-cine' },
+      {
+        name: 'platformIds',
+        label: 'Plataformas incluidas',
+        type: 'multirelation',
+        required: true,
+        full: true,
+        relation: { resource: 'platforms', labelKey: 'name', imageKey: 'logo' },
+        help: 'Marca al menos dos.',
+      },
+      { name: 'description', label: 'Descripción', type: 'textarea', full: true },
+      { name: 'price', label: 'Precio (texto)', type: 'text' },
+      durationsField,
+      { ...profilesField, help: 'Cuántos perfiles se pueden elegir. 0 = no se eligen. Vacío = hasta 5.' },
+      orderField,
+      featuredField,
       activeField,
     ],
   },

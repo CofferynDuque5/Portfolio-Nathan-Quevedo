@@ -182,6 +182,14 @@ model Platform {
   price       String?
   /// Sección del catálogo: cine, deportes, musica, ia, gaming o software.
   section     String?
+  /// Aparece primero en su sección, con la etiqueta "Destacado".
+  featured    Boolean  @default(false)
+  /// Información ampliada para la ficha (/catalogo/:slug).
+  details     String?  @db.Text
+  /// Duraciones que se pueden elegir al pedir, separadas por comas.
+  durations   String?
+  /// Perfiles máximos a elegir (0 = no se eligen; vacío = según la sección).
+  maxProfiles Int?
   order       Int      @default(0)
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())
@@ -205,6 +213,8 @@ model License {
   features    String?  @db.Text
   /// Sección del catálogo: cine, deportes, musica, ia, gaming o software.
   section     String?
+  featured    Boolean  @default(false)
+  details     String?  @db.Text
   order       Int      @default(0)
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())
@@ -212,6 +222,27 @@ model License {
 
   @@index([active, order])
   @@map("licenses")
+}
+
+/// Combo de varias plataformas de streaming que se piden juntas.
+model Combo {
+  id          Int      @id @default(autoincrement())
+  name        String
+  slug        String   @unique
+  description String?  @db.Text
+  /// Ids de las plataformas incluidas, separados por comas ("1,2,5").
+  platformIds String   @default("")
+  price       String?
+  durations   String?
+  maxProfiles Int?
+  featured    Boolean  @default(false)
+  order       Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([active, order])
+  @@map("combos")
 }
 
 // ------------------------------------------------------------
@@ -426,10 +457,13 @@ model AnalyticsEvent {
   browser   String?  @db.VarChar(32)
   visitorId String   @db.VarChar(64)
   sessionId String   @db.VarChar(64)
+  /// Qué app se pidió por WhatsApp o qué se buscó (búsquedas).
+  label     String?  @db.VarChar(100)
   createdAt DateTime @default(now())
 
   @@index([createdAt])
   @@index([type, createdAt])
+  @@index([type, label])
   @@map("analytics_events")
 }
 

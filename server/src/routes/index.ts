@@ -54,6 +54,8 @@ router.get('/public/projects', projects.listPublished);
 router.get('/public/projects/:slug', projects.getPublishedBySlug);
 router.get('/public/posts', posts.listPublished);
 router.get('/public/posts/:slug', posts.getPublishedBySlug);
+router.get('/public/catalog/:slug', pub.getCatalogItem);
+router.get('/public/combos/:slug', pub.getCombo);
 router.get('/public/:resource', pub.getPublicResource);
 
 // -------------------- Subida de archivos --------------------
@@ -113,6 +115,7 @@ router.get('/admin/:resource/:id', crud.getOne);
 router.post('/admin/:resource', crud.create);
 router.put('/admin/:resource/:id', crud.update);
 router.patch('/admin/:resource/:id/toggle', crud.toggle);
+router.patch('/admin/:resource/:id/feature', crud.feature);
 router.delete('/admin/:resource/:id', crud.remove);
 
 export default router;

@@ -87,7 +87,7 @@ export default async function ServicesPage() {
         )}
       </PageHeader>
 
-      <Catalog platforms={content.platforms} licenses={content.licenses} whatsapp={s.whatsapp} variant="page" />
+      <Catalog platforms={content.platforms} licenses={content.licenses} combos={content.combos} whatsapp={s.whatsapp} variant="page" />
 
       <div className="space-y-16 sm:space-y-20">
         {shown.map((g) => (
