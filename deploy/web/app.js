@@ -31,7 +31,7 @@ app
   .prepare()
   .then(() => {
     http.createServer((req, res) => handle(req, res)).listen(port, () => {
-      console.log(`\n🚀 Sitio del portfolio en línea — puerto ${port} [${process.env.NODE_ENV}]`);
+      console.log(`\n🚀 Sitio del catálogo de servicios en línea — puerto ${port} [${process.env.NODE_ENV}]`);
       console.log(`   API: ${process.env.API_URL || '(sin configurar)'}`);
     });
   })

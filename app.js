@@ -109,7 +109,7 @@ nextApp
     server.use(errorHandler);
 
     server.listen(port, () => {
-      console.log(`\n🚀 Portfolio Nathan Quevedo en línea — puerto ${port} [${process.env.NODE_ENV}]`);
+      console.log(`\n🚀 Catálogo de servicios Nathan Quevedo en línea — puerto ${port} [${process.env.NODE_ENV}]`);
       console.log(`   Sitio:  /            (Next.js)`);
       console.log(`   API:    /api/health  (Express)`);
     });

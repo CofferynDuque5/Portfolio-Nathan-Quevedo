@@ -60,11 +60,11 @@ async function main() {
   }
 
   const app = createApiServer();
-  app.get('/', (_req, res) => res.json({ status: 'ok', service: 'portfolio-nathan-api' }));
+  app.get('/', (_req, res) => res.json({ status: 'ok', service: 'catalogo-nathan-api' }));
   app.use(notFound);
   app.use(errorHandler);
   app.listen(port, () => {
-    console.log(`\n🚀 API del portfolio en línea — puerto ${port} [${process.env.NODE_ENV}]`);
+    console.log(`\n🚀 API del catálogo de servicios en línea — puerto ${port} [${process.env.NODE_ENV}]`);
   });
 }
 

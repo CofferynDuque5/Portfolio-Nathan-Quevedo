@@ -425,7 +425,7 @@ async function seedContent(prisma, log = console.log) {
   log(`   ✓ ${services.length} servicios`);
 
   // ---------------- Proyectos (casos de estudio) ----------------
-  // Nunca se borran: son contenido real del portfolio. Solo si no hay ninguno
+  // Nunca se borran: son contenido real del catálogo. Solo si no hay ninguno
   // se crean dos BORRADORES de ejemplo, claramente marcados, para mostrar la
   // estructura en el panel. No se publican ni aparecen en el sitio.
   if ((await prisma.project.count()) === 0) {

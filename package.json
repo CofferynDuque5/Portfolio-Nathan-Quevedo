@@ -2,7 +2,7 @@
   "name": "portfolio-nathan-quevedo",
   "version": "1.0.0",
   "private": true,
-  "description": "Portfolio corporativo premium y administrable para Nathan Quevedo. Next.js 15 + Express + Prisma + MySQL.",
+  "description": "Catálogo de servicios digitales premium y administrable de Nathan Quevedo. Next.js 15 + Express + Prisma + MySQL.",
   "workspaces": [
     "server",
     "web"

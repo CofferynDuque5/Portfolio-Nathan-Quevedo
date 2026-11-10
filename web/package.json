@@ -2,7 +2,7 @@
   "name": "@portfolio/web",
   "version": "1.0.0",
   "private": true,
-  "description": "Frontend y panel administrativo (Next.js 15) del portfolio de Nathan Quevedo.",
+  "description": "Frontend y panel administrativo (Next.js 15) del catálogo de servicios de Nathan Quevedo.",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",

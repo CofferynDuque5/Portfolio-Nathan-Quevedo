@@ -67,7 +67,7 @@ export function createApiServer(): Express {
 
   // Healthcheck
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', service: 'portfolio-nathan-api', time: new Date().toISOString() });
+    res.json({ status: 'ok', service: 'catalogo-nathan-api', time: new Date().toISOString() });
   });
 
   // Límite general de peticiones a la API.

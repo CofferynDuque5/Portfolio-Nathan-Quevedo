@@ -1,7 +1,7 @@
 /**
  * Empaqueta el proyecto en DOS zips para instalarlo como dos apps Node.js:
- *   portfolio-api.zip  ->  la API (Express + Prisma) con la preparación de la BD
- *   portfolio-web.zip  ->  el sitio y el panel (Next.js), que llama a la API
+ *   catalogo-servicios-api.zip  ->  la API (Express + Prisma) con la preparación de la BD
+ *   catalogo-servicios-web.zip  ->  el sitio y el panel (Next.js), que llama a la API
  *
  * Uso:
  *   SITE_URL=https://midominio.com API_PUBLIC_URL=https://api.midominio.com \
@@ -70,7 +70,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 
 // ---------- 2) API ----------
-const api = path.join(OUT, 'portfolio-api');
+const api = path.join(OUT, 'catalogo-servicios-api');
 const serverPkg = readJson(path.join(ROOT, 'server', 'package.json'));
 copy('server/dist', path.join(api, 'server', 'dist'));
 copy('server/prisma', path.join(api, 'server', 'prisma'), (src) => !src.endsWith('.db'));
@@ -85,10 +85,10 @@ fs.writeFileSync(
   path.join(api, 'package.json'),
   JSON.stringify(
     {
-      name: 'portfolio-nathan-quevedo-api',
+      name: 'catalogo-nathan-quevedo-api',
       version: rootPkg.version,
       private: true,
-      description: 'API del portfolio de Nathan Quevedo (Express + Prisma + MySQL).',
+      description: 'API del catálogo de servicios de Nathan Quevedo (Express + Prisma + MySQL).',
       main: 'app.js',
       scripts: {
         start: 'node app.js',
@@ -147,7 +147,7 @@ ADMIN_RESET_PASSWORD=""
 fill(path.join(api, 'DEPLOY.md'), vars);
 
 // ---------- 3) Sitio ----------
-const web = path.join(OUT, 'portfolio-web');
+const web = path.join(OUT, 'catalogo-servicios-web');
 const webPkg = readJson(path.join(ROOT, 'web', 'package.json'));
 copy('web/.next', path.join(web, '.next'), (src) => {
   const rel = path.relative(path.join(ROOT, 'web', '.next'), src);
@@ -164,10 +164,10 @@ fs.writeFileSync(
   path.join(web, 'package.json'),
   JSON.stringify(
     {
-      name: 'portfolio-nathan-quevedo-web',
+      name: 'catalogo-nathan-quevedo-web',
       version: rootPkg.version,
       private: true,
-      description: 'Sitio y panel del portfolio de Nathan Quevedo (Next.js).',
+      description: 'Sitio y panel del catálogo de servicios de Nathan Quevedo (Next.js).',
       main: 'app.js',
       scripts: { start: 'node app.js' },
       dependencies: pinned({ ...webPkg.dependencies, dotenv: '' }),
@@ -196,5 +196,5 @@ fill(path.join(web, 'DEPLOY.md'), vars);
 for (const dir of [api, web]) {
   run('npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: dir });
 }
-zip(api, path.join(OUT, 'portfolio-api.zip'));
-zip(web, path.join(OUT, 'portfolio-web.zip'));
+zip(api, path.join(OUT, 'catalogo-servicios-api.zip'));
+zip(web, path.join(OUT, 'catalogo-servicios-web.zip'));

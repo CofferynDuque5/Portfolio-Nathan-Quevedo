@@ -66,7 +66,7 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-6 text-center text-xs text-slate-400">
-          Portfolio Nathan Quevedo · Acceso restringido
+          Catálogo de servicios Nathan Quevedo · Acceso restringido
         </p>
       </div>
     </div>

@@ -1,8 +1,8 @@
-# Sitio del portfolio (app Node.js 2 de 2)
+# Sitio del catálogo de servicios (app Node.js 2 de 2)
 
 Este zip trae **solo el sitio**: las páginas públicas, la versión en inglés y
 el panel `/admin` (Next.js). Todos los datos los pide a la API del otro zip
-(`portfolio-api`), que debe estar instalada y funcionando antes. Ya viene
+(`catalogo-api`), que debe estar instalada y funcionando antes. Ya viene
 compilado: no hace falta `npm run build`.
 
 Compilado para:
@@ -14,7 +14,7 @@ Si alguna de las dos direcciones cambia, hay que recompilar este zip.
 
 ## 1 · Subir y extraer
 
-Administrador de Archivos → crea una carpeta, por ejemplo `portfolio-web`
+Administrador de Archivos → crea una carpeta, por ejemplo `catalogo-web`
 (fuera de `public_html`), sube el zip y **Extract**. Debe quedar `app.js`
 junto a `package.json`, `.next/` y `public/`.
 
@@ -31,7 +31,7 @@ la API y la misma `INTERNAL_API_KEY` que la API. No hay que tocar nada.
 |-------|-------|
 | Node.js version | 20.x (mínimo 18.18) |
 | Application mode | Production |
-| Application root | `portfolio-web` |
+| Application root | `catalogo-web` |
 | Application URL | `__SITE_HOST__` |
 | Application startup file | `app.js` |
 

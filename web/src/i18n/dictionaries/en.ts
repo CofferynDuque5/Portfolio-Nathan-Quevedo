@@ -229,7 +229,7 @@ export const en: Dictionary = {
       metaTitle: 'Projects and case studies',
       metaDescription:
         'Case studies by Nathan Quevedo: streaming, licensing, technical support and digital solution projects.',
-      eyebrow: 'Portfolio',
+      eyebrow: 'Past work',
       title: 'Projects that speak for themselves',
       lead: "A selection of work: each client's challenge, how I solved it and the results we achieved.",
       notFound: 'Project not found',

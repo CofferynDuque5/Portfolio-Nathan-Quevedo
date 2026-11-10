@@ -48,7 +48,7 @@ export default function DashboardPage() {
     <div>
       <div className="mb-8">
         <h1 className="text-2xl font-bold">Hola, {user?.name} 👋</h1>
-        <p className="mt-1 text-slate-500">Bienvenido al panel de administración de tu portfolio.</p>
+        <p className="mt-1 text-slate-500">Bienvenido al panel de administración de tu catálogo de servicios.</p>
       </div>
 
       {error && <div className="mb-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-500/10">{error}</div>}

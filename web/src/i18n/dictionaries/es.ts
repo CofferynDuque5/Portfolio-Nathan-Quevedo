@@ -231,7 +231,7 @@ export const es = {
       metaTitle: 'Proyectos y casos de estudio',
       metaDescription:
         'Casos de estudio de Nathan Quevedo: proyectos de streaming, licencias, soporte técnico y soluciones digitales.',
-      eyebrow: 'Portfolio',
+      eyebrow: 'Trabajos realizados',
       title: 'Proyectos que hablan por sí mismos',
       lead: 'Una selección de trabajos: el reto de cada cliente, cómo lo resolví y qué resultados obtuvimos.',
       notFound: 'Proyecto no encontrado',

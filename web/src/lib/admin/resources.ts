@@ -95,7 +95,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     label: 'Proyectos',
     singular: 'Proyecto',
     icon: 'FolderKanban',
-    group: 'Portfolio',
+    group: 'Proyectos y blog',
     searchable: true,
     publishable: true,
     previewPath: '/admin/preview/projects',
@@ -151,7 +151,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     label: 'Blog',
     singular: 'Artículo',
     icon: 'Newspaper',
-    group: 'Portfolio',
+    group: 'Proyectos y blog',
     searchable: true,
     publishable: true,
     previewPath: '/admin/preview/posts',
@@ -625,7 +625,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
   },
 };
 
-export const RESOURCE_GROUPS = ['Portfolio', 'Contenido', 'Catálogo', 'Configuración', 'Sistema'];
+export const RESOURCE_GROUPS = ['Proyectos y blog', 'Contenido', 'Catálogo', 'Configuración', 'Sistema'];
 
 export function getResourceDef(key: string): ResourceDef | null {
   return RESOURCES[key] ?? null;

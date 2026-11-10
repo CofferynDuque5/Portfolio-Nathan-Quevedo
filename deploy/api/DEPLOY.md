@@ -1,8 +1,8 @@
-# API del portfolio (app Node.js 1 de 2)
+# API del catálogo de servicios (app Node.js 1 de 2)
 
 Este zip trae **solo el backend**: la API (Express + MySQL), la preparación
 automática de la base de datos y la carpeta de imágenes subidas. El sitio va
-en el otro zip (`portfolio-web`). Ya viene compilado: no hace falta
+en el otro zip (`catalogo-web`). Ya viene compilado: no hace falta
 `npm run build`.
 
 **Instala primero esta app** y después el sitio.
@@ -23,7 +23,7 @@ cPanel → **Domains** → **Create A New Domain** → `__API_HOST__`
 
 ## 3 · Subir y extraer
 
-Administrador de Archivos → crea una carpeta, por ejemplo `portfolio-api`,
+Administrador de Archivos → crea una carpeta, por ejemplo `catalogo-api`,
 sube el zip y **Extract**. Debe quedar `app.js` junto a `package.json`,
 `server/` y `scripts/`.
 
@@ -46,7 +46,7 @@ cambies (o cámbiala igual en las dos apps).
 |-------|-------|
 | Node.js version | 20.x (mínimo 18.18) |
 | Application mode | Production |
-| Application root | `portfolio-api` |
+| Application root | `catalogo-api` |
 | Application URL | `__API_HOST__` |
 | Application startup file | `app.js` |
 

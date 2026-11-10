@@ -83,7 +83,7 @@ export async function getSeo(page: string, locale?: Locale): Promise<SeoData | n
   }
 }
 
-/** Proyectos publicados (portfolio). Lista vacía si la API no responde. */
+/** Proyectos publicados (casos de estudio). Lista vacía si la API no responde. */
 export async function getProjects(locale?: Locale): Promise<ProjectSummary[]> {
   try {
     const res = await fetch(`${API_URL}/api/public/projects${lang(locale)}`, {

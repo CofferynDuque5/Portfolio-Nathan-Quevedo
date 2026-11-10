@@ -1,6 +1,6 @@
-# Portfolio Nathan Quevedo
+# Catálogo de servicios Nathan Quevedo
 
-Portfolio corporativo **premium y 100% administrable** para Nathan Quevedo: servicios digitales, licencias de software original, plataformas de streaming, suscripciones, seguridad y soporte técnico.
+Catálogo de servicios **premium y 100% administrable** de Nathan Quevedo: servicios digitales, licencias de software original, plataformas de streaming, suscripciones, seguridad y soporte técnico.
 
 Construido con una arquitectura escalable y **sin depender de servicios externos** (no usa Vercel, Firebase, Supabase, Sanity, Strapi ni Decap). Se instala en **cualquier hosting con Node.js y MySQL**.
 
@@ -171,7 +171,7 @@ Cada módulo de contenido incluye: **búsqueda, ordenamiento, paginación, crear
 |------|-----------|-------------------|
 | `/` | Home con todas las secciones | `home` |
 | `/servicios` | Streaming primero, servicios por categoría, licencias y proceso | `servicios` |
-| `/proyectos` y `/proyectos/<slug>` | Portfolio y casos de estudio | `proyectos` (el detalle usa el SEO de cada proyecto) |
+| `/proyectos` y `/proyectos/<slug>` | Proyectos y casos de estudio | `proyectos` (el detalle usa el SEO de cada proyecto) |
 | `/blog` y `/blog/<slug>` | Artículos publicados, filtro por etiqueta y feed `/blog/rss.xml` | `blog` (el artículo usa su propio SEO) |
 | `/sobre-mi` | Texto *Sobre mí* (Configuración general), áreas, proceso y proyectos | `sobre-mi` |
 | `/contacto` | Formulario, WhatsApp, redes y FAQ | `contacto` |
@@ -317,8 +317,8 @@ SITE_URL=https://midominio.com API_PUBLIC_URL=https://api.midominio.com \
   node scripts/pack-split.cjs
 ```
 
-Deja en `dist-zips/` dos zips ya compilados, `portfolio-api.zip` y
-`portfolio-web.zip`, cada uno con su `app.js`, su `.env.cpanel` (con la misma
+Deja en `dist-zips/` dos zips ya compilados, `catalogo-servicios-api.zip` y
+`catalogo-servicios-web.zip`, cada uno con su `app.js`, su `.env.cpanel` (con la misma
 `INTERNAL_API_KEY`) y su guía `DEPLOY.md` (fuentes en `deploy/api` y
 `deploy/web`). El sitio lleva las dos direcciones fijadas al compilar: si
 cambia alguna, vuelve a generar los zips.
