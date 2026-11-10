@@ -74,7 +74,15 @@ const api = path.join(OUT, 'catalogo-servicios-api');
 const serverPkg = readJson(path.join(ROOT, 'server', 'package.json'));
 copy('server/dist', path.join(api, 'server', 'dist'));
 copy('server/prisma', path.join(api, 'server', 'prisma'), (src) => !src.endsWith('.db'));
-for (const f of ['setup-db.cjs', 'seed-translations.cjs', 'copy-updates.cjs', 'brands.cjs', 'prisma-generate.cjs']) {
+// setup-db.cjs y todo lo que carga con require('./...'), para que no falte ninguno.
+const scriptDeps = (file, seen = new Set()) => {
+  if (seen.has(file)) return seen;
+  seen.add(file);
+  const src = fs.readFileSync(path.join(ROOT, 'scripts', file), 'utf8');
+  for (const m of src.matchAll(/require\(['"]\.\/([\w.-]+?)(?:\.cjs)?['"]\)/g)) scriptDeps(`${m[1]}.cjs`, seen);
+  return seen;
+};
+for (const f of [...scriptDeps('setup-db.cjs'), 'prisma-generate.cjs']) {
   copy(`scripts/${f}`, path.join(api, 'scripts', f));
 }
 copy('deploy/api/app.js', path.join(api, 'app.js'));
