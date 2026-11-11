@@ -26,6 +26,7 @@ const bcrypt = require('bcryptjs');
 const { seedTranslations, pruneTranslations, translateRecords } = require('./seed-translations.cjs');
 const { applyCopyUpdates, addContactEmail, CONTACT_EMAIL, UX_REVIEW } = require('./copy-updates.cjs');
 const { seedExampleCombos } = require('./combos.cjs');
+const { removeTestData } = require('./cleanup.cjs');
 const { PLATFORMS, LICENSES, LOGOS, platformData, licenseData, applyBrandUpdates, applyCatalogSections, removePlatforms } = require('./brands.cjs');
 
 /** Marca en `_app_migrations` de la traducción inicial al inglés (se hace una vez). */
@@ -43,6 +44,7 @@ const CATALOG_MARK = 'seed:catalog-sections-v1';
 /** Combos de ejemplo (2026-11-11), una sola vez. */
 const COMBOS_MARK = 'seed:combos-v1';
 const REMOVED_MARK = 'seed:remove-tv-magico-v1';
+const TEST_DATA_MARK = 'seed:remove-test-data-v1';
 
 /** Parsea la DATABASE_URL en sus partes. */
 function parseDbUrl(dbUrl) {
@@ -428,44 +430,7 @@ async function seedContent(prisma, log = console.log) {
   });
   log(`   ✓ ${services.length} servicios`);
 
-  // ---------------- Proyectos (casos de estudio) ----------------
-  // Nunca se borran: son contenido real del catálogo. Solo si no hay ninguno
-  // se crean dos BORRADORES de ejemplo, claramente marcados, para mostrar la
-  // estructura en el panel. No se publican ni aparecen en el sitio.
-  if ((await prisma.project.count()) === 0) {
-    const sample = 'Contenido de ejemplo: reemplázalo por la información real del proyecto antes de publicarlo.';
-    await prisma.project.createMany({
-      data: [
-        {
-          title: '[Ejemplo] Puesta en marcha de un servicio de streaming',
-          slug: 'ejemplo-servicio-streaming',
-          client: 'Cliente de ejemplo',
-          summary: sample,
-          challenge: 'Describe aquí el problema o la necesidad del cliente. ' + sample,
-          solution: 'Explica qué hiciste, con qué herramientas y cómo lo organizaste. ' + sample,
-          results: 'Resume los resultados reales y medibles. ' + sample,
-          tags: 'Streaming, Ejemplo',
-          categoryId: catId('streaming'),
-          status: 'DRAFT',
-          order: 0,
-        },
-        {
-          title: '[Ejemplo] Instalación y soporte remoto para una oficina',
-          slug: 'ejemplo-soporte-remoto',
-          client: 'Cliente de ejemplo',
-          summary: sample,
-          challenge: 'Describe aquí el problema o la necesidad del cliente. ' + sample,
-          solution: 'Explica qué hiciste, con qué herramientas y cómo lo organizaste. ' + sample,
-          results: 'Resume los resultados reales y medibles. ' + sample,
-          tags: 'Soporte, Ejemplo',
-          categoryId: catId('soporte'),
-          status: 'DRAFT',
-          order: 1,
-        },
-      ],
-    });
-    log('   ✓ 2 proyectos de ejemplo (borradores)');
-  }
+  // Proyectos (casos de estudio): no se crean de ejemplo; se añaden desde el panel.
 
   // ---------------- Plataformas de streaming ----------------
   await prisma.platform.deleteMany();
@@ -503,10 +468,8 @@ async function seedContent(prisma, log = console.log) {
   await prisma.socialLink.deleteMany();
   await prisma.socialLink.createMany({
     data: [
+      // Las demás redes se añaden desde el panel con el enlace al perfil real.
       { platform: 'WhatsApp', url: 'https://wa.me/584225200631', icon: 'MessageCircle', order: 0, active: true },
-      { platform: 'Instagram', url: 'https://instagram.com/', icon: 'Instagram', order: 1, active: true },
-      { platform: 'Facebook', url: 'https://facebook.com/', icon: 'Facebook', order: 2, active: true },
-      { platform: 'TikTok', url: 'https://tiktok.com/', icon: 'Music2', order: 3, active: true },
     ],
   });
   log('   ✓ Redes sociales');
@@ -644,6 +607,14 @@ async function removedPlatformsOnce(prisma, log = console.log) {
   await markDone(prisma, REMOVED_MARK);
 }
 
+/** Datos de prueba del contenido base (proyectos de ejemplo, redes sin perfil), una sola vez. */
+async function testDataOnce(prisma, log = console.log) {
+  const rows = await prisma.$queryRawUnsafe('SELECT `name` FROM `_app_migrations` WHERE `name` = ?', TEST_DATA_MARK);
+  if (rows.length) return;
+  await removeTestData(prisma, log);
+  await markDone(prisma, TEST_DATA_MARK);
+}
+
 async function combosOnce(prisma, log = console.log) {
   const rows = await prisma.$queryRawUnsafe('SELECT `name` FROM `_app_migrations` WHERE `name` = ?', COMBOS_MARK);
   if (rows.length) return;
@@ -705,6 +676,7 @@ async function autoBootstrap(log = console.log) {
     await brandUpdatesOnce(prisma, log);
     await catalogSectionsOnce(prisma, log);
     await removedPlatformsOnce(prisma, log);
+    await testDataOnce(prisma, log);
     await combosOnce(prisma, log);
     await contactEmailOnce(prisma, log);
     await uxReviewOnce(prisma, log);
@@ -741,6 +713,7 @@ async function runCli() {
     await markDone(prisma, EMAIL_MARK);
     await markDone(prisma, CATALOG_MARK);
     await markDone(prisma, REMOVED_MARK);
+    await markDone(prisma, TEST_DATA_MARK);
     // Los combos apuntan a ids de plataformas, que la recarga cambia.
     await prisma.combo.deleteMany();
     await prisma.contentTranslation.deleteMany({ where: { resource: 'combos' } });

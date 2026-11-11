@@ -220,6 +220,14 @@ describe('app completa', { skip: TEST_DB_URL ? false : 'define TEST_DATABASE_URL
   describe('proyectos y traducciones', () => {
     let id = 0;
 
+    test('el panel empieza sin datos de prueba: ni proyectos de ejemplo ni redes sin perfil', async () => {
+      const list = await api('/admin/projects', { auth: true });
+      assert.equal(list.status, 200);
+      assert.deepEqual(list.body.data, []);
+      const social = (await api('/public/content')).body.socialLinks;
+      assert.deepEqual(social.map((s: { url: string }) => s.url), ['https://wa.me/584225200631']);
+    });
+
     test('un proyecto nuevo es un borrador y no se ve en el sitio', async () => {
       const created = await api('/admin/projects', {
         method: 'POST',
