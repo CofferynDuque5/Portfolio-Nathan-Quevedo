@@ -27,7 +27,6 @@ const PLATFORMS = [
   { name: 'Rakuten Viki', key: 'rakuten-viki', section: 'cine', since: 1, v1: 'rakuten-viki.webp' },
   { name: 'Tele Latino', key: 'tele-latino', section: 'deportes', since: 1, v1: 'tele-latino.webp' },
   { name: 'Flujo TV', key: 'flujo-tv', section: 'deportes', since: 1, v1: 'flujo-tv.webp' },
-  { name: 'TV Mágico', key: 'tv-magico', section: 'cine', since: 2 },
   { name: 'Deezer', key: 'deezer', section: 'musica', since: 2 },
   { name: 'Tidal', key: 'tidal', section: 'musica', since: 2 },
   { name: 'Plex', key: 'plex', section: 'cine', since: 2 },
@@ -55,6 +54,27 @@ const LICENSES = [
   { name: 'Antivirus Premium', type: 'Seguridad', key: 'antivirus', section: 'software' },
   { name: 'Perplexity Pro', type: 'Inteligencia Artificial', key: 'perplexity', section: 'ia', since: 1, v1: 'perplexity.webp' },
 ];
+
+/** Plataformas que quitó del catálogo (2026-11-10: TV Mágico). */
+const REMOVED_PLATFORMS = ['tv-magico'];
+
+/**
+ * Borra una sola vez las plataformas retiradas en instalaciones que ya las
+ * tenían, con sus traducciones, y las saca de los combos.
+ */
+async function removePlatforms(prisma, log = console.log) {
+  const gone = await prisma.platform.findMany({ where: { slug: { in: REMOVED_PLATFORMS } }, select: { id: true, name: true } });
+  if (!gone.length) return 0;
+  const ids = gone.map((p) => p.id);
+  for (const combo of await prisma.combo.findMany({ select: { id: true, platformIds: true } })) {
+    const kept = String(combo.platformIds || '').split(',').filter((v) => v && !ids.includes(Number(v)));
+    if (kept.join(',') !== combo.platformIds) await prisma.combo.update({ where: { id: combo.id }, data: { platformIds: kept.join(',') } });
+  }
+  await prisma.contentTranslation.deleteMany({ where: { resource: 'platforms', recordId: { in: ids } } });
+  await prisma.platform.deleteMany({ where: { id: { in: ids } } });
+  log(`   ✓ Quitado del catálogo: ${gone.map((p) => p.name).join(', ')}.`);
+  return gone.length;
+}
 
 /** Secciones del catálogo, en el orden en que se muestran (la web tiene sus títulos). */
 const SECTIONS = ['cine', 'deportes', 'musica', 'ia', 'gaming', 'software'];
@@ -244,4 +264,6 @@ module.exports = {
   baseDescription,
   applyBrandUpdates,
   applyCatalogSections,
+  REMOVED_PLATFORMS,
+  removePlatforms,
 };

@@ -26,7 +26,7 @@ const bcrypt = require('bcryptjs');
 const { seedTranslations, pruneTranslations, translateRecords } = require('./seed-translations.cjs');
 const { applyCopyUpdates, addContactEmail, CONTACT_EMAIL, UX_REVIEW } = require('./copy-updates.cjs');
 const { seedExampleCombos } = require('./combos.cjs');
-const { PLATFORMS, LICENSES, LOGOS, platformData, licenseData, applyBrandUpdates, applyCatalogSections } = require('./brands.cjs');
+const { PLATFORMS, LICENSES, LOGOS, platformData, licenseData, applyBrandUpdates, applyCatalogSections, removePlatforms } = require('./brands.cjs');
 
 /** Marca en `_app_migrations` de la traducción inicial al inglés (se hace una vez). */
 const EN_SEED_MARK = 'seed:translations-en-v1';
@@ -42,6 +42,7 @@ const UX_REVIEW_MARK = 'seed:ux-review-v1';
 const CATALOG_MARK = 'seed:catalog-sections-v1';
 /** Combos de ejemplo (2026-11-11), una sola vez. */
 const COMBOS_MARK = 'seed:combos-v1';
+const REMOVED_MARK = 'seed:remove-tv-magico-v1';
 
 /** Parsea la DATABASE_URL en sus partes. */
 function parseDbUrl(dbUrl) {
@@ -635,6 +636,14 @@ async function catalogSectionsOnce(prisma, log = console.log) {
 }
 
 /** Combos de ejemplo, una sola vez (ver combos.cjs). */
+/** Plataformas que se quitaron del catálogo, una sola vez. */
+async function removedPlatformsOnce(prisma, log = console.log) {
+  const rows = await prisma.$queryRawUnsafe('SELECT `name` FROM `_app_migrations` WHERE `name` = ?', REMOVED_MARK);
+  if (rows.length) return;
+  await removePlatforms(prisma, log);
+  await markDone(prisma, REMOVED_MARK);
+}
+
 async function combosOnce(prisma, log = console.log) {
   const rows = await prisma.$queryRawUnsafe('SELECT `name` FROM `_app_migrations` WHERE `name` = ?', COMBOS_MARK);
   if (rows.length) return;
@@ -695,6 +704,7 @@ async function autoBootstrap(log = console.log) {
     await copyUpdatesOnce(prisma, log);
     await brandUpdatesOnce(prisma, log);
     await catalogSectionsOnce(prisma, log);
+    await removedPlatformsOnce(prisma, log);
     await combosOnce(prisma, log);
     await contactEmailOnce(prisma, log);
     await uxReviewOnce(prisma, log);
@@ -730,6 +740,7 @@ async function runCli() {
     await markDone(prisma, BRANDS_V2_MARK);
     await markDone(prisma, EMAIL_MARK);
     await markDone(prisma, CATALOG_MARK);
+    await markDone(prisma, REMOVED_MARK);
     // Los combos apuntan a ids de plataformas, que la recarga cambia.
     await prisma.combo.deleteMany();
     await prisma.contentTranslation.deleteMany({ where: { resource: 'combos' } });

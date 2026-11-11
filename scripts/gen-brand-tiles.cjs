@@ -40,7 +40,6 @@ const TILES = {
   plex: { file: 'plex.svg', bg: '#f3f3f3' },
   tidal: { file: 'tidal.svg', bg: '#ffffff', scale: 1.4 },
   emby: { file: 'emby.png', bg: '#ffffff', scale: 1.2 },
-  'tv-magico': { file: 'tv-magico.png', bg: '#ffffff', scale: 1.4 },
   // Símbolos de simple-icons (CC0), en blanco sobre el color de su marca.
   dazn: { file: 'dazn.svg', bg: '#0c161c', icon: true, scale: 1.3 },
   'ps-plus': { file: 'ps-plus.svg', bg: '#003791', icon: true, scale: 1.2 },

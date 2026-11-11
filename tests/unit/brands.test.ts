@@ -65,7 +65,7 @@ test('en una instalación sin actualizar cambia solo lo que puse yo y añade tod
   assert.equal(rows.platform[0].logo, '/brands/tiles/netflix.webp');
   assert.equal(rows.platform[1].logo, '/uploads/mi-logo.png', 'no toca un logo cambiado en el panel');
   assert.equal(rows.license[0].image, '/brands/tiles/windows-11.webp');
-  const added = ['apple-tv', 'rakuten-viki', 'tele-latino', 'flujo-tv', 'tv-magico', 'deezer', 'tidal', 'plex', 'emby'];
+  const added = ['apple-tv', 'rakuten-viki', 'tele-latino', 'flujo-tv', 'deezer', 'tidal', 'plex', 'emby'];
   assert.deepEqual(rows.platform.slice(3).map((p) => [p.slug, p.order]), added.map((s, i) => [s, i + 3]));
   assert.deepEqual(rows.license.slice(1).map((l) => l.slug), ['gemini', 'perplexity']);
   assert.deepEqual(translated, [...added, 'gemini', 'perplexity']);
@@ -88,7 +88,7 @@ test('tras la versión 1 cambia sus logotipos y solo añade las marcas nuevas de
   assert.equal(rows.license[0].image, '/brands/tiles/perplexity.webp');
   const slugs = rows.platform.map((p) => p.slug);
   assert.ok(!slugs.includes('rakuten-viki'), 'no vuelve a crear una plataforma de la versión 1 que se borró');
-  assert.deepEqual(slugs.slice(2), ['apple-tv', 'tv-magico', 'deezer', 'tidal', 'plex', 'emby']);
+  assert.deepEqual(slugs.slice(2), ['apple-tv', 'deezer', 'tidal', 'plex', 'emby']);
   assert.deepEqual(rows.license.slice(1).map((l) => l.slug), ['gemini']);
   assert.ok(rows.logo.every((l) => String(l.image).startsWith('/brands/tiles/')));
 });
@@ -145,4 +145,29 @@ test('el catálogo por secciones respeta lo editado en el panel', async () => {
   assert.equal(rows.license[2].name, 'Gemini Go + almacenamiento Google');
   assert.equal(rows.license[2].description, 'Licencia original de Gemini Go + almacenamiento Google.');
   assert.deepEqual(created, ['universal-plus', 'xbox-game-pass', 'ps-plus', 'duolingo'], 'DAZN ya existía');
+});
+
+test('TV Mágico se quita del catálogo, de sus traducciones y de los combos', async () => {
+  assert.ok(!brands.PLATFORMS.some((p: { key: string }) => p.key === 'tv-magico'));
+  let platforms = [{ id: 7, slug: 'tv-magico', name: 'TV Mágico' }, { id: 1, slug: 'netflix', name: 'Netflix' }];
+  let translations = [{ resource: 'platforms', recordId: 7 }, { resource: 'platforms', recordId: 1 }];
+  const combos = [{ id: 1, platformIds: '1,7,2' }];
+  const prisma = {
+    platform: {
+      findMany: async ({ where }: any) => platforms.filter((p) => where.slug.in.includes(p.slug)),
+      deleteMany: async ({ where }: any) => { platforms = platforms.filter((p) => !where.id.in.includes(p.id)); },
+    },
+    combo: {
+      findMany: async () => combos,
+      update: async ({ where, data }: any) => { combos.find((c) => c.id === where.id)!.platformIds = data.platformIds; },
+    },
+    contentTranslation: {
+      deleteMany: async ({ where }: any) => { translations = translations.filter((t) => !(t.resource === where.resource && where.recordId.in.includes(t.recordId))); },
+    },
+  };
+  assert.equal(await brands.removePlatforms(prisma, () => {}), 1);
+  assert.deepEqual(platforms.map((p) => p.slug), ['netflix']);
+  assert.deepEqual(translations.map((t) => t.recordId), [1]);
+  assert.equal(combos[0].platformIds, '1,2');
+  assert.equal(await brands.removePlatforms(prisma, () => {}), 0, 'una segunda vez no hace nada');
 });
