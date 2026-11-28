@@ -210,7 +210,7 @@ export function AppTileCard({
     <span className="min-w-0">
       <span className={`line-clamp-2 text-sm font-semibold leading-snug ${dark ? 'text-white' : ''}`}>{name}</span>
       {price && <span className={`block text-sm ${dark ? 'text-steel' : 'text-brand-600 dark:text-brand-300'}`}>{price}</span>}
-      {note && <span className="mt-1 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">{note}</span>}
+      {note && <span className="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-400">{note}</span>}
     </span>
   );
 
@@ -251,7 +251,7 @@ function ComboCard({ combo, platforms, href, dark, t }: { combo: Combo; platform
   return (
     <a
       href={href}
-      aria-label={t.catalog.combos.see(combo.name)}
+      title={t.catalog.combos.see(combo.name)}
       className={cn(
         'group relative flex h-full flex-col gap-4 rounded-2xl p-5 ring-1 transition hover:-translate-y-0.5',
         dark ? 'bg-white/[0.04] ring-white/10 hover:ring-signal/60' : 'bg-white ring-slate-200 hover:ring-signal dark:bg-white/[0.04] dark:ring-white/10'
@@ -272,7 +272,7 @@ function ComboCard({ combo, platforms, href, dark, t }: { combo: Combo; platform
       </span>
       <span className="min-w-0">
         <span className={cn('block font-display text-lg font-semibold leading-tight', dark && 'text-white')}>{combo.name}</span>
-        <span className={cn('mt-1 block text-sm', dark ? 'text-slate-400' : 'text-slate-500 dark:text-slate-400')}>
+        <span className={cn('mt-1 block text-sm', dark ? 'text-slate-400' : 'text-slate-600 dark:text-slate-400')}>
           {[t.catalog.combos.count(platforms.length), combo.price].filter(Boolean).join(' · ')}
         </span>
         {combo.description && (
@@ -357,7 +357,7 @@ export default async function Catalog({
         </span>
         <div>
           <h3 className="font-display text-xl font-semibold leading-tight sm:text-2xl">{t.catalog.combos.title}</h3>
-          <p className={cn('text-sm', dark ? 'text-slate-400' : 'text-slate-500 dark:text-slate-400')}>{t.catalog.combos.note}</p>
+          <p className={cn('text-sm', dark ? 'text-slate-400' : 'text-slate-600 dark:text-slate-400')}>{t.catalog.combos.note}</p>
         </div>
       </div>
       <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -432,7 +432,10 @@ export default async function Catalog({
               {shownCombos.length > 0 && (
                 <a
                   href="#catalogo-combos"
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-signal/50 px-3.5 py-2 text-sm font-medium text-signal transition hover:border-signal"
+                  className={cn(
+                    'inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-signal/50 px-3.5 py-2 text-sm font-medium transition hover:border-signal',
+                    dark ? 'text-signal' : 'text-signal-deep dark:text-signal'
+                  )}
                 >
                   <Layers size={14} /> {t.catalog.combos.title}
                 </a>
@@ -481,7 +484,7 @@ export default async function Catalog({
           </div>
         </div>
 
-        <p className={cn('mt-14 text-sm', dark ? 'text-slate-400' : 'text-slate-500 dark:text-slate-400')}>
+        <p className={cn('mt-14 text-sm', dark ? 'text-slate-400' : 'text-slate-600 dark:text-slate-400')}>
           {t.catalog.store.text}{' '}
           <a
             href={STREAMING_STORE_URL}

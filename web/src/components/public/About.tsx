@@ -40,10 +40,12 @@ export default async function About({
         <Reveal delay={0.1}>
           <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[1.25rem] bg-slate-200 ring-1 ring-slate-200 dark:bg-white/10 dark:ring-white/10">
             {stats.map((s) => (
-              <div key={s.label} className="bg-white p-6 dark:bg-ink">
-                <s.icon className="mb-4 text-brand-600 dark:text-brand-300" size={22} />
-                <dd className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{s.value}</dd>
-                <dt className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">{s.label}</dt>
+              <div key={s.label} className="flex flex-col bg-white p-6 dark:bg-ink">
+                <dt className="order-2 mt-1.5 text-sm text-slate-600 dark:text-slate-400">{s.label}</dt>
+                <dd className="order-1 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+                  <s.icon aria-hidden="true" className="mb-4 block text-brand-600 dark:text-brand-300" size={22} />
+                  {s.value}
+                </dd>
               </div>
             ))}
           </dl>

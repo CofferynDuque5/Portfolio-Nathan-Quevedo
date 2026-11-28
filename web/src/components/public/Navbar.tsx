@@ -61,7 +61,7 @@ export default function Navbar({
         {t.nav.skipToContent}
       </a>
       <nav className="container-x flex h-16 items-center justify-between">
-        <a href={href('/')} aria-label={siteName} className={cn('flex items-center', onDark && 'text-white')}>
+        <a href={href('/')} className={cn('flex items-center', onDark && 'text-white')}>
           <Logo name={siteName} tag={t.nav.brandTag} onDark={onDark} />
         </a>
 
@@ -93,7 +93,7 @@ export default function Navbar({
                 hrefLang={l}
                 lang={l}
                 title={LOCALE_META[l].name}
-                aria-label={LOCALE_META[l].name}
+                aria-label={`${LOCALE_META[l].short} · ${LOCALE_META[l].name}`}
                 className={cn(
                   'grid h-10 min-w-10 place-items-center rounded-lg border px-3 text-xs font-semibold tracking-wide transition',
                   onDark

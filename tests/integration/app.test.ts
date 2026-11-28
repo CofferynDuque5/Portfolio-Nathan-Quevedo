@@ -705,4 +705,69 @@ describe('app completa', { skip: TEST_DB_URL ? false : 'define TEST_DATABASE_URL
       assert.ok(footer.indexOf('cofferyncode.nvcorx.com') > footer.indexOf('Todos los derechos reservados'));
     });
   });
+  describe('seguridad (auditoría 2026-11-28)', () => {
+    const upload = async (name: string, type: string, content: string) => {
+      const form = new FormData();
+      form.append('folder', 'general');
+      form.append('files', new Blob([content], { type }), name);
+      const res = await fetch(`${app.base}/api/admin/upload`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'User-Agent': UA },
+        body: form,
+      });
+      return { status: res.status, body: await res.json().catch(() => null) };
+    };
+
+    test('no se puede subir una página .html disfrazada de imagen', async () => {
+      const res = await upload('ataque.html', 'image/svg+xml', '<script>alert(1)</script>');
+      assert.equal(res.status, 400);
+      assert.match(res.body.error, /no permitido/);
+    });
+
+    test('un archivo que no es imagen aunque se llame .png se rechaza con 400', async () => {
+      const res = await upload('falsa.png', 'image/png', 'esto no es un png');
+      assert.equal(res.status, 400);
+      assert.match(res.body.error, /no es una imagen válida/);
+    });
+
+    test('los SVG subidos se sirven con CSP sandbox: su código no se ejecuta', async () => {
+      const res = await upload('logo.svg', 'image/svg+xml', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+      assert.equal(res.status, 201);
+      const file = await fetch(`${app.base}${res.body.data[0].url}`);
+      assert.equal(file.status, 200);
+      assert.match(file.headers.get('content-security-policy') ?? '', /sandbox/);
+      assert.match(file.headers.get('content-security-policy') ?? '', /default-src 'none'/);
+      assert.equal(file.headers.get('x-content-type-options'), 'nosniff');
+    });
+
+    test('un token firmado con otro algoritmo no abre el panel', async () => {
+      const jwt = await import('jsonwebtoken');
+      const forged = jwt.default.sign({ id: 1 }, 'test-secret-for-integration-tests-0123456789', { algorithm: 'HS512' });
+      const res = await fetch(`${app.base}/api/admin/stats`, { headers: { Authorization: `Bearer ${forged}` } });
+      assert.equal(res.status, 401);
+      const none = 'eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJpZCI6MX0.';
+      assert.equal((await fetch(`${app.base}/api/admin/stats`, { headers: { Authorization: `Bearer ${none}` } })).status, 401);
+    });
+
+    test('las páginas llevan CSP y Permissions-Policy', async () => {
+      for (const path of ['/', '/admin/login', '/catalogo/netflix']) {
+        const res = await fetch(`${app.base}${path}`, { headers: { 'User-Agent': UA } });
+        const csp = res.headers.get('content-security-policy') ?? '';
+        assert.match(csp, /object-src 'none'/, path);
+        assert.match(csp, /frame-ancestors 'self'/, path);
+        assert.match(res.headers.get('permissions-policy') ?? '', /camera=\(\)/, path);
+      }
+    });
+
+    test('peticiones mal formadas responden 400/404, nunca 500', async () => {
+      for (const q of ['services?sortBy=nope', 'services?page=abc', 'services/abc']) {
+        assert.equal((await api(`/admin/${q}`, { auth: true })).status, 400, q);
+      }
+      assert.equal((await api('/admin/no-existe', { auth: true })).status, 404);
+      const bad = await fetch(`${app.base}/api/public/contact`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{roto' });
+      assert.equal(bad.status, 400);
+      const inj = await api('/auth/login', { method: 'POST', body: json({ email: ["' OR 1=1 --"], password: { $gt: '' } }) });
+      assert.equal(inj.status, 400);
+    });
+  });
 });

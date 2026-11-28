@@ -26,7 +26,8 @@ const config: Config = {
         // carbón (ink): la "pantalla", el pie y los paneles oscuros;
         ink: { DEFAULT: '#16191e', soft: '#22262d', deep: '#0c0e11' },
         // naranja (signal): botones principales, marco de selección y puntos;
-        signal: { DEFAULT: '#ff7a1a', soft: '#ff9d57', deep: '#e0600a' },
+        // deep: naranja oscuro para TEXTO sobre fondo claro (contraste 4,7:1, WCAG AA).
+        signal: { DEFAULT: '#ff7a1a', soft: '#ff9d57', deep: '#b84a08' },
         // acero claro: detalles sobre fondo oscuro (iconos, precios);
         steel: { DEFAULT: '#a9bdd6', soft: '#d3deeb', deep: '#6f8aab' },
         // gris claro: fondo de la página.

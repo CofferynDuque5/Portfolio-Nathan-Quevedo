@@ -71,7 +71,7 @@ export default function ConsentAndAnalytics() {
       role="dialog"
       aria-modal="false"
       aria-labelledby="consent-title"
-      className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-xl animate-fade-up rounded-3xl border border-slate-200 bg-white/95 p-5 shadow-2xl backdrop-blur-xl sm:bottom-6 sm:p-6 dark:border-white/10 dark:bg-slate-900/95"
+      className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-xl animate-fade-up rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-2xl sm:rounded-3xl backdrop-blur-xl sm:bottom-6 sm:p-6 dark:border-white/10 dark:bg-slate-900/95"
     >
       <div className="flex items-start gap-4">
         <span className="hidden h-10 w-10 shrink-0 place-items-center rounded-2xl bg-brand-500/10 text-brand-600 sm:grid dark:text-brand-300">
@@ -79,21 +79,21 @@ export default function ConsentAndAnalytics() {
         </span>
         <div className="min-w-0">
           <h2 id="consent-title" className="font-semibold">{t.title}</h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <p className="mt-1 text-[13px] leading-snug text-slate-600 sm:mt-1.5 sm:text-sm sm:leading-relaxed dark:text-slate-300">
             {t.text}
           </p>
           {details && (
-            <ul className="mt-3 space-y-1.5 text-sm text-slate-500 dark:text-slate-400">
+            <ul className="mt-3 space-y-1.5 text-sm text-slate-600 dark:text-slate-400">
               {t.details.map((line) => (
                 <li key={line}>• {line}</li>
               ))}
             </ul>
           )}
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <button onClick={() => choose('granted')} className="btn-primary px-5 py-2.5">
+          <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-4">
+            <button onClick={() => choose('granted')} className="btn-primary px-4 py-2 sm:px-5 sm:py-2.5">
               {t.accept}
             </button>
-            <button onClick={() => choose('denied')} className="btn-ghost px-5 py-2.5">
+            <button onClick={() => choose('denied')} className="btn-ghost px-4 py-2 sm:px-5 sm:py-2.5">
               {t.reject}
             </button>
             {!details && (

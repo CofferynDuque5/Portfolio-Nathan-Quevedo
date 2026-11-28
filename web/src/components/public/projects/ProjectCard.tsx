@@ -61,7 +61,7 @@ export default function ProjectCard({
       </div>
 
       <div className="mt-5 flex flex-1 flex-col">
-        <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+        <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-400">
           {project.category && <span className="text-brand-600 dark:text-brand-300">{project.category.name}</span>}
           {project.category && meta && <span aria-hidden className="h-px w-6 bg-slate-300 dark:bg-white/20" />}
           {meta && <span className="truncate">{meta}</span>}

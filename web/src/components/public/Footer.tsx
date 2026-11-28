@@ -43,7 +43,7 @@ export default async function Footer({
       <div className="container-x py-14">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <a href={href('/')} aria-label={siteName} className="inline-flex text-white">
+            <a href={href('/')} className="inline-flex text-white">
               <Logo name={siteName} tag={dict.nav.brandTag} onDark size="lg" />
             </a>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">{tagline || t.defaultTagline}</p>

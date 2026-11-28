@@ -77,7 +77,7 @@ export default function OrderForm({
   return (
     <div className="rounded-2xl bg-white p-5 ring-1 ring-slate-200 dark:bg-white/[0.04] dark:ring-white/10 sm:p-6">
       <h2 className="font-display text-lg font-semibold">{labels.title}</h2>
-      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{labels.lead}</p>
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{labels.lead}</p>
 
       {durations.length > 0 && (
         <fieldset className="mt-5">
@@ -113,7 +113,7 @@ export default function OrderForm({
 
       <div className="mt-5">
         <label htmlFor={`${id}-note`} className="text-sm font-semibold">
-          {labels.noteField} <span className="font-normal text-slate-500 dark:text-slate-400">({labels.optional})</span>
+          {labels.noteField} <span className="font-normal text-slate-600 dark:text-slate-400">({labels.optional})</span>
         </label>
         <input
           id={`${id}-note`}
@@ -126,7 +126,7 @@ export default function OrderForm({
       </div>
 
       <div className="mt-5">
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{labels.preview}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">{labels.preview}</p>
         <p className="mt-2 whitespace-pre-line break-words rounded-xl bg-[#e7f8ee] p-4 text-sm leading-relaxed text-[#11331f] dark:bg-[#12301f] dark:text-[#d9f5e3]">
           {message}
         </p>

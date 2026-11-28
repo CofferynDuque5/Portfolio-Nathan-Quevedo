@@ -11,13 +11,14 @@ import { CardSkeleton, Skeleton } from '@/components/admin/Skeleton';
 
 type Stats = Awaited<ReturnType<typeof api.stats>>;
 
+// Colores de la marca: carbón, azul acero y naranja (sin rosas ni violetas).
 const METRICS = [
-  { key: 'projects', label: 'Proyectos', color: 'text-rose-600 bg-rose-500/10' },
-  { key: 'posts', label: 'Artículos del blog', color: 'text-amber-600 bg-amber-500/10' },
+  { key: 'projects', label: 'Proyectos', color: 'text-slate-700 bg-slate-500/10 dark:text-slate-200' },
+  { key: 'posts', label: 'Artículos del blog', color: 'text-slate-700 bg-slate-500/10 dark:text-slate-200' },
   { key: 'services', label: 'Servicios', color: 'text-brand-600 bg-brand-500/10' },
-  { key: 'platforms', label: 'Plataformas', color: 'text-fuchsia-600 bg-fuchsia-500/10' },
-  { key: 'licenses', label: 'Licencias', color: 'text-emerald-600 bg-emerald-500/10' },
-  { key: 'media', label: 'Multimedia', color: 'text-violet-600 bg-violet-500/10' },
+  { key: 'platforms', label: 'Plataformas', color: 'text-signal-deep bg-signal/10 dark:text-signal' },
+  { key: 'licenses', label: 'Licencias', color: 'text-brand-600 bg-brand-500/10' },
+  { key: 'media', label: 'Multimedia', color: 'text-slate-700 bg-slate-500/10 dark:text-slate-200' },
 ];
 
 function timeAgo(iso: string): string {
@@ -110,7 +111,7 @@ export default function DashboardPage() {
                   <span className="w-24 shrink-0 text-sm text-slate-500">{d.label}</span>
                   <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-brand-500 to-fuchsia-500 transition-all duration-700"
+                      className="h-full rounded-full bg-gradient-to-r from-brand-500 to-signal transition-all duration-700"
                       style={{ width: `${(d.value / maxVal) * 100}%` }}
                     />
                   </div>

@@ -20,7 +20,7 @@ export async function requireAuth(req: AuthRequest, res: Response, next: NextFun
   const token = header.slice(7);
   let payload: { id: number };
   try {
-    payload = jwt.verify(token, env.jwtSecret) as { id: number };
+    payload = jwt.verify(token, env.jwtSecret, { algorithms: ['HS256'] }) as { id: number };
   } catch {
     return res.status(401).json({ error: 'Token inválido o expirado.' });
   }

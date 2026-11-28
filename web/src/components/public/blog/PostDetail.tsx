@@ -45,7 +45,7 @@ export default function PostDetail({
           </Link>
 
           <div className="animate-rise">
-            <p className="mt-8 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-8 text-sm text-slate-600 dark:text-slate-400">
               {post.category?.name && (
                 <span className="font-semibold text-brand-700 dark:text-brand-300">{post.category.name} · </span>
               )}
@@ -75,7 +75,7 @@ export default function PostDetail({
               aria-label={t.contents}
               className="mb-12 rounded-2xl border border-slate-200 p-6 dark:border-white/10"
             >
-              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-400">
                 {t.contents}
               </h2>
               <ol className="mt-4 space-y-2 text-base">
@@ -115,7 +115,7 @@ export default function PostDetail({
         <nav aria-label={t.otherPosts} className="container-x mt-16 grid gap-4 sm:grid-cols-2">
           {prev ? (
             <Link href={href(`/blog/${prev.slug}`)} className="card group">
-              <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-400">
                 <ArrowLeft size={14} className="transition group-hover:-translate-x-1" /> {t.prev}
               </span>
               <span className="mt-2 block text-lg font-semibold">{prev.title}</span>
@@ -123,7 +123,7 @@ export default function PostDetail({
           ) : <span className="hidden sm:block" />}
           {next && (
             <Link href={href(`/blog/${next.slug}`)} className="card group sm:text-right">
-              <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400 sm:justify-end">
+              <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-400 sm:justify-end">
                 {t.next} <ArrowRight size={14} className="transition group-hover:translate-x-1" />
               </span>
               <span className="mt-2 block text-lg font-semibold">{next.title}</span>

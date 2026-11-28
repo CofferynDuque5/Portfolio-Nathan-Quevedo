@@ -19,9 +19,9 @@ export default async function NotFound() {
       <div className="container-x pt-32 text-center sm:pt-40">
         <p className="text-7xl font-extrabold text-brand-600">404</p>
         <h1 className="mt-4 text-2xl font-bold">{t.title}</h1>
-        <p className="mt-2 text-slate-500 dark:text-slate-400">{t.text}</p>
+        <p className="mt-2 text-slate-600 dark:text-slate-400">{t.text}</p>
         <Link href={href('/')} className="btn-primary mt-6 inline-flex">{t.back}</Link>
-        <p className="mt-10 text-sm text-slate-500 dark:text-slate-400">{t.explore}</p>
+        <p className="mt-10 text-sm text-slate-600 dark:text-slate-400">{t.explore}</p>
         <ul className="mt-3 flex flex-wrap justify-center gap-2">
           {shortcuts.map((l) => (
             <li key={l.href}>

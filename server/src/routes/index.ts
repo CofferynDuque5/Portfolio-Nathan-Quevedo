@@ -13,6 +13,7 @@ import * as posts from '../controllers/posts.controller';
 import * as analytics from '../controllers/analytics.controller';
 import * as translations from '../controllers/translations.controller';
 import { mailStatus, sendTestEmail } from '../lib/mailer';
+import { HttpError } from '../middleware/error';
 
 const router = Router();
 
@@ -67,8 +68,10 @@ const memoryUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: env.maxUploadMb * 1024 * 1024, files: 20 },
   fileFilter: (_req, file, cb) => {
-    if (ALLOWED_MIME.has(file.mimetype)) cb(null, true);
-    else cb(new Error('Formato de archivo no permitido. Solo se aceptan imágenes.'));
+    // El tipo y la extensión deben ser de imagen y coincidir entre sí: así no se
+    // puede subir, p. ej., una página .html declarada como image/svg+xml.
+    if (ALLOWED_MIME.has(file.mimetype) && upload.isAllowedImageName(file.originalname, file.mimetype)) cb(null, true);
+    else cb(new HttpError(400, 'Formato de archivo no permitido. Solo se aceptan imágenes.'));
   },
 });
 

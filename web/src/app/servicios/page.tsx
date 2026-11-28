@@ -104,9 +104,9 @@ export default async function ServicesPage() {
                   {g.category?.name ?? t.others}
                 </h2>
                 {g.category?.description && (
-                  <p className="mt-3 max-w-sm text-slate-500 dark:text-slate-400">{g.category.description}</p>
+                  <p className="mt-3 max-w-sm text-slate-600 dark:text-slate-400">{g.category.description}</p>
                 )}
-                <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">{t.count(g.items.length)}</p>
+                <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">{t.count(g.items.length)}</p>
               </div>
             </div>
             <div className="lg:col-span-8">

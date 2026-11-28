@@ -65,7 +65,7 @@ export default function Testimonials({
                     )}
                     <span>
                       <span className="block font-semibold">{item.name}</span>
-                      {item.role && <span className="block text-sm text-slate-500 dark:text-slate-400">{item.role}</span>}
+                      {item.role && <span className="block text-sm text-slate-600 dark:text-slate-400">{item.role}</span>}
                     </span>
                   </figcaption>
                 </figure>

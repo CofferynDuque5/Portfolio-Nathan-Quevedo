@@ -172,7 +172,7 @@ export async function CatalogItemView({
             />
           </div>
           {isStreaming && (
-            <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">
               {t.catalog.store.text}{' '}
               <a href={STREAMING_STORE_URL} target="_blank" rel="noopener" className="font-medium underline underline-offset-4 hover:text-slate-900 dark:hover:text-white">
                 {t.catalog.store.link}
@@ -200,7 +200,7 @@ export async function CatalogItemView({
                     <Layers size={20} className="mt-0.5 shrink-0 text-signal-deep dark:text-signal" />
                     <span>
                       <span className="block font-semibold">{c.name}</span>
-                      <span className="mt-1 block text-sm text-slate-500 dark:text-slate-400">{names.join(' + ')}</span>
+                      <span className="mt-1 block text-sm text-slate-600 dark:text-slate-400">{names.join(' + ')}</span>
                     </span>
                   </a>
                 </li>
@@ -244,7 +244,7 @@ function Related({ items, section, whatsapp, i18n }: { items: (Platform | Licens
   return (
     <section className="mt-16">
       <h2 className="font-display text-xl font-semibold sm:text-2xl">{t.detail.more}</h2>
-      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t.catalog.sections[section].title}</p>
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t.catalog.sections[section].title}</p>
       <ul className="-mx-5 mt-6 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 pt-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 lg:grid-cols-6">
         {items.slice(0, 6).map((r) => {
           const img = 'logo' in r ? r.logo : (r as License).image;
@@ -325,7 +325,7 @@ export async function ComboView({ combo, platforms, whatsapp }: { combo: Combo; 
               labels={orderLabels(t)}
             />
           </div>
-          <p className={cn('mt-4 text-sm text-slate-500 dark:text-slate-400')}>
+          <p className={cn('mt-4 text-sm text-slate-600 dark:text-slate-400')}>
             {t.catalog.store.text}{' '}
             <a href={STREAMING_STORE_URL} target="_blank" rel="noopener" className="font-medium underline underline-offset-4 hover:text-slate-900 dark:hover:text-white">
               {t.catalog.store.link}

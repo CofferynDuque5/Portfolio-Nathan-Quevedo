@@ -9,7 +9,7 @@ import fs from 'fs';
 import { env } from './config/env';
 import routes from './routes';
 import { notFound } from './middleware/error';
-import { UPLOAD_ROOT } from './controllers/upload.controller';
+import { UPLOAD_ROOT, UPLOAD_SECURITY_HEADERS } from './controllers/upload.controller';
 
 /**
  * Construye la app Express de la API (middleware + rutas + /uploads),
@@ -62,7 +62,13 @@ export function createApiServer(): Express {
   fs.mkdirSync(UPLOAD_ROOT, { recursive: true });
   app.use(
     '/uploads',
-    express.static(UPLOAD_ROOT, { maxAge: env.isProd ? '30d' : 0, immutable: env.isProd })
+    express.static(UPLOAD_ROOT, {
+      maxAge: env.isProd ? '30d' : 0,
+      immutable: env.isProd,
+      setHeaders: (res) => {
+        for (const [k, v] of Object.entries(UPLOAD_SECURITY_HEADERS)) res.setHeader(k, v);
+      },
+    })
   );
 
   // Healthcheck

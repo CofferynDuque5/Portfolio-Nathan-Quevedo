@@ -40,7 +40,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-        {link('/admin', 'Dashboard', <LayoutDashboard size={18} />)}
+        {link('/admin', 'Resumen', <LayoutDashboard size={18} />)}
         {link('/admin/analytics', 'Tráfico y resultados', <BarChart3 size={18} />)}
         {link('/admin/catalogo', 'Gestionar catálogo', <LayoutGrid size={18} />)}
         {link('/admin/media', 'Multimedia', <ImageIcon size={18} />)}

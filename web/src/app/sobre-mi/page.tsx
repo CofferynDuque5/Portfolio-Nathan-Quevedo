@@ -66,7 +66,7 @@ export default async function AboutPage() {
                   <span>
                     <span className="block font-semibold group-hover:text-brand-600 dark:group-hover:text-brand-300">{c.name}</span>
                     {c.description && (
-                      <span className="mt-1 block text-sm text-slate-500 dark:text-slate-400">{c.description}</span>
+                      <span className="mt-1 block text-sm text-slate-600 dark:text-slate-400">{c.description}</span>
                     )}
                   </span>
                 </Link>

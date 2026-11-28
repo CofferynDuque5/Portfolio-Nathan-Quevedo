@@ -93,7 +93,7 @@ function renderBlock(b: Block, i: number): ReactNode {
             decoding="async"
             className="h-auto w-full rounded-2xl border border-slate-200/70 dark:border-white/10"
           />
-          {b.alt && <figcaption className="mt-3 text-center text-sm text-slate-500 dark:text-slate-400">{b.alt}</figcaption>}
+          {b.alt && <figcaption className="mt-3 text-center text-sm text-slate-600 dark:text-slate-400">{b.alt}</figcaption>}
         </figure>
       );
     case 'hr':

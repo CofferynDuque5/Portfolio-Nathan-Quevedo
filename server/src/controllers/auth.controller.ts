@@ -34,7 +34,7 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
   const token = jwt.sign(
     { id: user.id, email: user.email, role: user.role },
     env.jwtSecret,
-    { expiresIn: env.jwtExpiresIn } as jwt.SignOptions
+    { algorithm: 'HS256', expiresIn: env.jwtExpiresIn } as jwt.SignOptions
   );
 
   res.json({

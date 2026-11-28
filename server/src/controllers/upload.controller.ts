@@ -21,6 +21,35 @@ export const UPLOAD_ROOT =
 
 const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif', '.gif']);
 
+/** Extensiones aceptadas para cada tipo de imagen. */
+const EXTS_BY_MIME: Record<string, string[]> = {
+  'image/jpeg': ['.jpg', '.jpeg'],
+  'image/png': ['.png'],
+  'image/webp': ['.webp'],
+  'image/avif': ['.avif'],
+  'image/gif': ['.gif'],
+  'image/svg+xml': ['.svg'],
+};
+
+/**
+ * true si el nombre del archivo tiene una extensión de imagen que corresponde
+ * a su tipo. Evita guardar con extensión .html (u otra) un archivo que se
+ * declaró como imagen, que luego se serviría como página en el mismo dominio.
+ */
+export function isAllowedImageName(originalName: string, mimeType: string): boolean {
+  const ext = path.extname(originalName || '').toLowerCase();
+  return (EXTS_BY_MIME[mimeType] ?? []).includes(ext);
+}
+
+/**
+ * Cabeceras para los archivos subidos: aunque un SVG traiga código, el
+ * navegador no lo ejecuta si alguien lo abre directamente (CSP "sandbox").
+ */
+export const UPLOAD_SECURITY_HEADERS: Record<string, string> = {
+  'Content-Security-Policy': "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox",
+  'X-Content-Type-Options': 'nosniff',
+};
+
 function safeFolder(folder?: string) {
   const clean = (folder ?? 'general').toLowerCase().replace(/[^a-z0-9_-]/g, '');
   return clean || 'general';
@@ -42,6 +71,9 @@ export const uploadFiles = asyncHandler(async (req: AuthRequest, res: Response) 
   const results = [];
   for (const file of files) {
     const ext = path.extname(file.originalname).toLowerCase();
+    if (!isAllowedImageName(file.originalname, file.mimetype)) {
+      throw new HttpError(400, 'Formato de archivo no permitido. Solo se aceptan imágenes.');
+    }
     const base = `${Date.now()}-${Math.round(Math.random() * 1e6)}`;
     let filename: string;
     let width: number | null = null;
@@ -52,12 +84,19 @@ export const uploadFiles = asyncHandler(async (req: AuthRequest, res: Response) 
       // Optimización: redimensiona a un máximo y convierte a webp con calidad 82.
       filename = `${base}.webp`;
       const outputPath = path.join(destDir, filename);
-      const image = sharp(file.buffer).rotate();
-      const metadata = await image.metadata();
-      const optimized = await image
-        .resize({ width: 1920, height: 1920, fit: 'inside', withoutEnlargement: true })
-        .webp({ quality: 82 })
-        .toBuffer();
+      let metadata: sharp.Metadata;
+      let optimized: Buffer;
+      try {
+        const image = sharp(file.buffer).rotate();
+        metadata = await image.metadata();
+        optimized = await image
+          .resize({ width: 1920, height: 1920, fit: 'inside', withoutEnlargement: true })
+          .webp({ quality: 82 })
+          .toBuffer();
+      } catch {
+        // El contenido no es una imagen válida aunque la extensión lo diga.
+        throw new HttpError(400, `"${file.originalname}" no es una imagen válida.`);
+      }
       await fs.writeFile(outputPath, optimized);
       width = metadata.width ?? null;
       height = metadata.height ?? null;

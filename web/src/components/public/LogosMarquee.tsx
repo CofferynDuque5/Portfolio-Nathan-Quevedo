@@ -10,7 +10,7 @@ export default async function LogosMarquee({ logos }: { logos: Logo[] }) {
   return (
     <section className="border-y border-slate-200 bg-white py-8 dark:border-white/10 dark:bg-white/[0.03]">
       <div className="container-x">
-        <h2 className="mb-5 font-sans text-sm font-semibold text-slate-500 dark:text-slate-400">{t.logos.title}</h2>
+        <h2 className="mb-5 font-sans text-sm font-semibold text-slate-600 dark:text-slate-400">{t.logos.title}</h2>
       </div>
       <div className="marquee group relative overflow-hidden">
         <ul

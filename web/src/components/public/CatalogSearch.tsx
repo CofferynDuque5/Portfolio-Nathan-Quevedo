@@ -123,7 +123,7 @@ export default function CatalogSearch({
         <div className="mt-8" aria-live="polite">
           {results.length > 0 ? (
             <>
-              <p className={cn('text-sm', dark ? 'text-slate-400' : 'text-slate-500 dark:text-slate-400')}>{count}</p>
+              <p className={cn('text-sm', dark ? 'text-slate-400' : 'text-slate-600 dark:text-slate-400')}>{count}</p>
               <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
                 {results.map((i) => (
                   <li key={i.key}>
@@ -140,7 +140,7 @@ export default function CatalogSearch({
                     <div className="mt-2.5 flex items-start justify-between gap-2 px-0.5">
                       <a href={i.href} className="min-w-0 hover:underline">
                         <span className={cn('line-clamp-2 text-sm font-semibold leading-snug', dark && 'text-white')}>{i.name}</span>
-                        <span className={cn('block text-xs', dark ? 'text-slate-400' : 'text-slate-500 dark:text-slate-400')}>
+                        <span className={cn('block text-xs', dark ? 'text-slate-400' : 'text-slate-600 dark:text-slate-400')}>
                           {i.price || i.section}
                         </span>
                       </a>
