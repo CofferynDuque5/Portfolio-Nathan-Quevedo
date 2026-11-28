@@ -50,7 +50,7 @@ export default function ProjectDetail({
       <header className="container-x pt-32 sm:pt-40">
         <Link
           href={href('/proyectos')}
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+          className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
         >
           <ArrowLeft size={16} /> {t.back}
         </Link>

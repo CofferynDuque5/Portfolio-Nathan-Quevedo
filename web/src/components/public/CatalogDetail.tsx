@@ -86,7 +86,7 @@ function Header({ back, eyebrow, icon, title, price, priceLabel, lead }: {
 }) {
   return (
     <>
-      <a href={back.href} className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
+      <a href={back.href} className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
         <ArrowLeft size={16} /> {back.label}
       </a>
       <p className="mt-6 flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300">

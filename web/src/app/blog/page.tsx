@@ -74,7 +74,7 @@ export default async function BlogPage({
         {posts.length > 0 && (
           <a
             href={href('/blog/rss.xml')}
-            className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-brand-700 dark:text-slate-400 dark:hover:text-brand-300"
+            className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-brand-700 dark:text-slate-400 dark:hover:text-brand-300"
           >
             <Rss size={16} /> {t.blog.rss}
           </a>

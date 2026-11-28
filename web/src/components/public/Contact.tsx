@@ -97,7 +97,7 @@ export default function Contact({
                     {IconCmp ? <IconCmp size={20} /> : <Icon name={c.icon ?? undefined} size={20} />}
                   </span>
                   <div>
-                    <div className="text-sm text-slate-500">{c.label}</div>
+                    <div className="text-sm text-slate-600 dark:text-slate-400">{c.label}</div>
                     {c.type === 'email' ? (
                       <a href={`mailto:${c.value}`} className="break-all font-medium hover:text-brand-600 dark:hover:text-brand-300">
                         {c.value}

@@ -738,6 +738,8 @@ describe('app completa', { skip: TEST_DB_URL ? false : 'define TEST_DATABASE_URL
       assert.match(file.headers.get('content-security-policy') ?? '', /sandbox/);
       assert.match(file.headers.get('content-security-policy') ?? '', /default-src 'none'/);
       assert.equal(file.headers.get('x-content-type-options'), 'nosniff');
+      // Limpieza: borra el archivo de prueba (la carpeta de subidas es la del proyecto).
+      assert.equal((await api(`/admin/media/${res.body.data[0].id}`, { method: 'DELETE', auth: true })).status, 200);
     });
 
     test('un token firmado con otro algoritmo no abre el panel', async () => {
