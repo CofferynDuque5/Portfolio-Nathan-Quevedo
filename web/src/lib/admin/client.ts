@@ -70,7 +70,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
       ...(options.headers || {}),
     },
   });
-  if (res.status === 401) {
+  // Un 401 al iniciar sesión es "credenciales incorrectas", no una sesión caducada:
+  // se deja pasar para mostrar el mensaje real de la API.
+  if (res.status === 401 && path !== '/auth/login') {
     clearToken();
     if (typeof window !== 'undefined' && !window.location.pathname.endsWith('/login')) {
       window.location.href = '/admin/login';
