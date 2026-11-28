@@ -759,6 +759,19 @@ describe('app completa', { skip: TEST_DB_URL ? false : 'define TEST_DATABASE_URL
       }
     });
 
+    test('el healthcheck comprueba también la base de datos', async () => {
+      const res = await fetch(`${app.base}/api/health`);
+      assert.equal(res.status, 200);
+      const body = await res.json();
+      assert.equal(body.status, 'ok');
+      assert.equal(body.db, 'ok');
+    });
+
+    test('una ficha que no existe sigue siendo 404', async () => {
+      assert.equal((await page('/catalogo/no-existe-nunca')).status, 404);
+      assert.equal((await page('/catalogo/combos/no-existe-nunca')).status, 404);
+    });
+
     test('peticiones mal formadas responden 400/404, nunca 500', async () => {
       for (const q of ['services?sortBy=nope', 'services?page=abc', 'services/abc']) {
         assert.equal((await api(`/admin/${q}`, { auth: true })).status, 400, q);

@@ -7,6 +7,7 @@ import rateLimit from 'express-rate-limit';
 import crypto from 'crypto';
 import fs from 'fs';
 import { env } from './config/env';
+import { prisma } from './lib/prisma';
 import routes from './routes';
 import { notFound } from './middleware/error';
 import { UPLOAD_ROOT, UPLOAD_SECURITY_HEADERS } from './controllers/upload.controller';
@@ -72,8 +73,19 @@ export function createApiServer(): Express {
   );
 
   // Healthcheck
-  app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', service: 'catalogo-nathan-api', time: new Date().toISOString() });
+  // Healthcheck: también comprueba la base de datos (503 si no responde), para
+  // que un monitor externo detecte la caída aunque el proceso siga vivo.
+  app.get('/api/health', async (_req, res) => {
+    const time = new Date().toISOString();
+    try {
+      await Promise.race([
+        prisma.$queryRaw`SELECT 1`,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000)),
+      ]);
+      res.json({ status: 'ok', db: 'ok', service: 'catalogo-nathan-api', time });
+    } catch {
+      res.status(503).json({ status: 'degraded', db: 'down', service: 'catalogo-nathan-api', time });
+    }
   });
 
   // Límite general de peticiones a la API.

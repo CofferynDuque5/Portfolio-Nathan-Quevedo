@@ -159,16 +159,15 @@ export type CatalogItemPage =
 
 /** Ficha de una app activa del catálogo; null si no existe o está oculta. */
 export async function getCatalogItem(slug: string, locale?: Locale): Promise<CatalogItemPage | null> {
-  try {
-    const res = await fetch(`${API_URL}/api/public/catalog/${encodeURIComponent(slug)}${lang(locale)}`, {
-      cache: 'no-store',
-      headers: internalHeaders(),
-    });
-    if (!res.ok) return null;
-    return (await res.json()).data as CatalogItemPage;
-  } catch {
-    return null;
-  }
+  const res = await fetch(`${API_URL}/api/public/catalog/${encodeURIComponent(slug)}${lang(locale)}`, {
+    cache: 'no-store',
+    headers: internalHeaders(),
+  });
+  // Solo un 404 significa "no existe". Otro error (API o base de datos caídas)
+  // se lanza para responder 500 y no decirle a Google que la ficha ya no existe.
+  if (res.status === 404 || res.status === 400) return null;
+  if (!res.ok) throw new Error(`API respondió ${res.status}`);
+  return (await res.json()).data as CatalogItemPage;
 }
 
 export interface ComboPage {
@@ -179,14 +178,11 @@ export interface ComboPage {
 
 /** Ficha de un combo activo con sus plataformas; null si no existe o está oculto. */
 export async function getCombo(slug: string, locale?: Locale): Promise<ComboPage | null> {
-  try {
-    const res = await fetch(`${API_URL}/api/public/combos/${encodeURIComponent(slug)}${lang(locale)}`, {
-      cache: 'no-store',
-      headers: internalHeaders(),
-    });
-    if (!res.ok) return null;
-    return (await res.json()).data as ComboPage;
-  } catch {
-    return null;
-  }
+  const res = await fetch(`${API_URL}/api/public/combos/${encodeURIComponent(slug)}${lang(locale)}`, {
+    cache: 'no-store',
+    headers: internalHeaders(),
+  });
+  if (res.status === 404 || res.status === 400) return null;
+  if (!res.ok) throw new Error(`API respondió ${res.status}`);
+  return (await res.json()).data as ComboPage;
 }
