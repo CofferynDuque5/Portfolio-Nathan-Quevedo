@@ -19,45 +19,83 @@ const S = {
   headset: `<path d="M -40 12 v -6 a 40 40 0 0 1 80 0 v 6" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><rect x="-48" y="10" width="20" height="34" rx="8" fill="#fff"/><rect x="28" y="10" width="20" height="34" rx="8" fill="#fff"/>`,
 };
 
-// slug -> { símbolo, paleta [color1, color2] }
+/**
+ * slug -> logotipos (baldosas de web/public/brands/tiles) o un símbolo.
+ * Fondo carbón de "pantalla", como el resto del sitio; el marco naranja
+ * de selección rodea la primera baldosa.
+ */
 const SERVICES = {
-  'streaming-premium':   { sym: 'play',      c: ['#7c3aed', '#db2777'] },
-  'instalacion-remota':  { sym: 'monitor',   c: ['#2563eb', '#06b6d4'] },
-  'licencias-software':  { sym: 'key',       c: ['#4f46e5', '#7c3aed'] },
-  'windows':             { sym: 'windows',   c: ['#0078d4', '#00a4ef'] },
-  'office-365':          { sym: 'document',  c: ['#e8590c', '#f97316'] },
-  'suscripciones':       { sym: 'sparkle',   c: ['#9333ea', '#ec4899'] },
-  'seguridad-digital':   { sym: 'shield',    c: ['#059669', '#10b981'] },
-  'nube':                { sym: 'cloud',     c: ['#0ea5e9', '#6366f1'] },
-  'software-profesional':{ sym: 'briefcase', c: ['#475569', '#6366f1'] },
-  'soporte-tecnico':     { sym: 'headset',   c: ['#0d9488', '#6366f1'] },
+  'streaming-premium':    { tiles: ['netflix', 'disney-plus', 'hbo-max', 'prime-video'] },
+  'instalacion-remota':   { sym: 'monitor' },
+  'licencias-software':   { tiles: ['windows-11', 'microsoft-365', 'adobe-cc', 'canva'] },
+  'windows':              { tiles: ['windows-11'] },
+  'office-365':           { tiles: ['microsoft-365'] },
+  'suscripciones':        { tiles: ['spotify', 'youtube', 'chatgpt', 'capcut'] },
+  'seguridad-digital':    { sym: 'shield' },
+  'nube':                 { tiles: ['google-one', 'onedrive', 'dropbox'] },
+  'software-profesional': { tiles: ['adobe-cc', 'canva', 'capcut'] },
+  'soporte-tecnico':      { sym: 'headset' },
 };
 
-function svg(slug, { sym, c }) {
-  const [c1, c2] = c;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" fill="none" role="img" aria-label="${slug}">
+const W = 800;
+const H = 500;
+const INK = '#16191e';
+const SIGNAL = '#ff7a1a';
+const TILES = path.resolve(__dirname, '../web/public/brands/tiles');
+
+/** Baldosa incrustada (las imágenes externas no cargan dentro de un <img> SVG). */
+function tileImage(key, x, y, w, focus) {
+  const h = Math.round((w * 9) / 16);
+  const data = fs.readFileSync(path.join(TILES, `${key}.webp`)).toString('base64');
+  const clip = `c-${key}-${x}`;
+  const ring = focus
+    ? `<rect x="${x - 7}" y="${y - 7}" width="${w + 14}" height="${h + 14}" rx="20" fill="none" stroke="${SIGNAL}" stroke-width="5"/>`
+    : '';
+  return `<clipPath id="${clip}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14"/></clipPath>
+  <image href="data:image/webp;base64,${data}" x="${x}" y="${y}" width="${w}" height="${h}" clip-path="url(#${clip})" preserveAspectRatio="xMidYMid slice"/>${ring}`;
+}
+
+function layout(keys) {
+  if (keys.length === 1) {
+    const w = 500;
+    return tileImage(keys[0], (W - w) / 2, (H - (w * 9) / 16) / 2, w, true);
+  }
+  if (keys.length === 3) {
+    const w = 228;
+    const gap = 22;
+    const x0 = (W - (3 * w + 2 * gap)) / 2;
+    const y = (H - (w * 9) / 16) / 2;
+    return keys.map((k, i) => tileImage(k, x0 + i * (w + gap), y, w, i === 0)).join('\n  ');
+  }
+  const w = 290;
+  const h = (w * 9) / 16;
+  const gap = 26;
+  const x0 = (W - (2 * w + gap)) / 2;
+  const y0 = (H - (2 * h + gap)) / 2;
+  return keys
+    .map((k, i) => tileImage(k, x0 + (i % 2) * (w + gap), Math.round(y0 + Math.floor(i / 2) * (h + gap)), w, i === 0))
+    .join('\n  ');
+}
+
+function symbol(sym) {
+  const s = 230;
+  return `<g transform="translate(${W / 2} ${H / 2})">
+    <rect x="${-s / 2 - 8}" y="${-s / 2 - 8}" width="${s + 16}" height="${s + 16}" rx="52" fill="none" stroke="${SIGNAL}" stroke-width="5"/>
+    <rect x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" rx="44" fill="#ffffff"/>
+    <g transform="scale(1.25)">${S[sym].replaceAll('#fff', INK)}</g>
+  </g>`;
+}
+
+function svg(slug, cfg) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="none" role="img" aria-label="${slug}">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
-      <stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="0.25" cy="0.2" r="0.9">
-      <stop stop-color="#ffffff" stop-opacity="0.35"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="blur"><feGaussianBlur stdDeviation="40"/></filter>
-    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="2" fill="#ffffff" fill-opacity="0.10"/>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#ffffff" fill-opacity="0.035"/>
     </pattern>
   </defs>
-  <rect width="800" height="500" fill="url(#bg)"/>
-  <rect width="800" height="500" fill="url(#dots)"/>
-  <circle cx="650" cy="120" r="150" fill="#ffffff" fill-opacity="0.12" filter="url(#blur)"/>
-  <circle cx="120" cy="430" r="140" fill="#000000" fill-opacity="0.10" filter="url(#blur)"/>
-  <rect width="800" height="500" fill="url(#glow)"/>
-  <g transform="translate(400 250)">
-    <rect x="-95" y="-95" width="190" height="190" rx="42" fill="#ffffff" fill-opacity="0.14"/>
-    <rect x="-95" y="-95" width="190" height="190" rx="42" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.5"/>
-    <g transform="scale(0.92)">${S[sym]}</g>
-  </g>
+  <rect width="${W}" height="${H}" fill="${INK}"/>
+  <rect width="${W}" height="${H}" fill="url(#scan)"/>
+  ${cfg.tiles ? layout(cfg.tiles) : symbol(cfg.sym)}
 </svg>`;
 }
 

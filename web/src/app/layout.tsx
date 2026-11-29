@@ -1,19 +1,28 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Figtree, Unbounded } from 'next/font/google';
 import './globals.css';
 import { getSeo, SITE_URL } from '@/lib/api';
+import ConsentAndAnalytics from '@/components/ConsentAndAnalytics';
+import { DEFAULT_LOCALE, getDictionary, getLocale, languageAlternates, localizedPath, LOCALE_META } from '@/i18n';
+import { defaultOgImages } from '@/lib/seo';
+import { I18nProvider } from '@/i18n/client';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+// Figtree para el texto; Unbounded, ancha como los rótulos de un televisor, para los títulos.
+const sans = Figtree({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+const display = Unbounded({ subsets: ['latin'], variable: '--font-display', weight: ['500', '600', '700'], display: 'swap' });
 
 /** Metadatos dinámicos leídos desde el panel (módulo SEO). */
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getSeo('home');
-  const title = seo?.title ?? 'Nathan Quevedo | Software y Licencias Premium';
-  const description =
-    seo?.description ??
-    'Licencias originales, streaming premium, VPN, antivirus y almacenamiento en la nube con instalación remota y soporte técnico.';
-  // Si hay una imagen OG personalizada se usa; si no, Next usa la generada en opengraph-image.tsx.
-  const customImages = seo?.ogImage ? [{ url: seo.ogImage, width: 1200, height: 630, alt: title }] : undefined;
+  const locale = await getLocale();
+  const seo = await getSeo('home', locale);
+  const t = getDictionary(locale).pages.home;
+  const title = seo?.title ?? t.metaTitle;
+  const description = seo?.description ?? t.metaDescription;
+  // Si hay una imagen OG personalizada se usa; si no, la generada en app/og en el idioma de la página.
+  const images = seo?.ogImage
+    ? [{ url: seo.ogImage, width: 1200, height: 630, alt: title }]
+    : defaultOgImages(locale, t.ogAlt);
+  const home = localizedPath('/', locale);
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -22,35 +31,39 @@ export async function generateMetadata(): Promise<Metadata> {
     keywords: seo?.keywords ?? undefined,
     authors: [{ name: 'Nathan Quevedo' }],
     robots: seo?.noindex ? { index: false, follow: false } : { index: true, follow: true },
-    alternates: { canonical: seo?.canonical ?? '/' },
+    alternates: {
+      canonical: locale === DEFAULT_LOCALE ? seo?.canonical ?? '/' : home,
+      languages: languageAlternates('/'),
+    },
     openGraph: {
       type: 'website',
-      locale: 'es_ES',
-      url: SITE_URL,
+      locale: LOCALE_META[locale].og,
+      url: `${SITE_URL}${locale === DEFAULT_LOCALE ? '' : home}`,
       title,
       description,
       siteName: 'Nathan Quevedo',
-      ...(customImages ? { images: customImages } : {}),
+      images,
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      ...(customImages ? { images: customImages.map((i) => i.url) } : {}),
+      images: images.map((i) => i.url),
     },
   };
 }
 
 export const viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#09090f' },
+    { media: '(prefers-color-scheme: light)', color: '#f2f3f5' },
+    { media: '(prefers-color-scheme: dark)', color: '#0c0e11' },
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale();
   return (
-    <html lang="es" suppressHydrationWarning className={inter.variable}>
+    <html lang={locale} suppressHydrationWarning className={`${sans.variable} ${display.variable}`}>
       <head>
         {/* Evita el parpadeo de tema (FOUC) aplicando la clase antes del render. */}
         <script
@@ -59,7 +72,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <I18nProvider locale={locale}>
+          {children}
+          <ConsentAndAnalytics />
+        </I18nProvider>
+      </body>
     </html>
   );
 }

@@ -5,19 +5,20 @@ import Link from 'next/link';
 import { Inbox, ArrowRight, Clock, TrendingUp, Mail } from 'lucide-react';
 import { api } from '@/lib/admin/client';
 import { RESOURCES } from '@/lib/admin/resources';
-import { Icon } from '@/lib/icon';
+import { Icon } from '@/lib/admin/icon';
 import { useAuth } from '@/lib/admin/auth';
 import { CardSkeleton, Skeleton } from '@/components/admin/Skeleton';
 
 type Stats = Awaited<ReturnType<typeof api.stats>>;
 
+// Colores de la marca: carbón, azul acero y naranja (sin rosas ni violetas).
 const METRICS = [
+  { key: 'projects', label: 'Proyectos', color: 'text-slate-700 bg-slate-500/10 dark:text-slate-200' },
+  { key: 'posts', label: 'Artículos del blog', color: 'text-slate-700 bg-slate-500/10 dark:text-slate-200' },
   { key: 'services', label: 'Servicios', color: 'text-brand-600 bg-brand-500/10' },
-  { key: 'platforms', label: 'Plataformas', color: 'text-fuchsia-600 bg-fuchsia-500/10' },
-  { key: 'licenses', label: 'Licencias', color: 'text-emerald-600 bg-emerald-500/10' },
-  { key: 'faqs', label: 'FAQ', color: 'text-amber-600 bg-amber-500/10' },
-  { key: 'gallery', label: 'Galería', color: 'text-sky-600 bg-sky-500/10' },
-  { key: 'media', label: 'Multimedia', color: 'text-violet-600 bg-violet-500/10' },
+  { key: 'platforms', label: 'Plataformas', color: 'text-signal-deep bg-signal/10 dark:text-signal' },
+  { key: 'licenses', label: 'Licencias', color: 'text-brand-600 bg-brand-500/10' },
+  { key: 'media', label: 'Multimedia', color: 'text-slate-700 bg-slate-500/10 dark:text-slate-200' },
 ];
 
 function timeAgo(iso: string): string {
@@ -48,7 +49,7 @@ export default function DashboardPage() {
     <div>
       <div className="mb-8">
         <h1 className="text-2xl font-bold">Hola, {user?.name} 👋</h1>
-        <p className="mt-1 text-slate-500">Bienvenido al panel de administración de tu portfolio.</p>
+        <p className="mt-1 text-slate-500">Bienvenido al panel de administración de tu catálogo de servicios.</p>
       </div>
 
       {error && <div className="mb-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-500/10">{error}</div>}
@@ -64,7 +65,11 @@ export default function DashboardPage() {
                 </span>
                 <div className="flex-1">
                   <div className="text-2xl font-bold">{counts[m.key] ?? 0}</div>
-                  <div className="text-sm text-slate-500">{m.label}</div>
+                  <div className="text-sm text-slate-500">
+                    {m.label}
+                    {m.key === 'projects' && ` · ${counts.publishedProjects ?? 0} publicados`}
+                    {m.key === 'posts' && ` · ${counts.publishedPosts ?? 0} publicados`}
+                  </div>
                 </div>
                 <ArrowRight size={18} className="text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-500" />
               </Link>
@@ -106,7 +111,7 @@ export default function DashboardPage() {
                   <span className="w-24 shrink-0 text-sm text-slate-500">{d.label}</span>
                   <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-brand-500 to-fuchsia-500 transition-all duration-700"
+                      className="h-full rounded-full bg-gradient-to-r from-brand-500 to-signal transition-all duration-700"
                       style={{ width: `${(d.value / maxVal) * 100}%` }}
                     />
                   </div>

@@ -46,6 +46,15 @@ export interface Platform {
   logo?: string | null;
   url?: string | null;
   price?: string | null;
+  /** Sección del catálogo (cine, deportes, musica, ia, gaming, software). */
+  section?: string | null;
+  featured?: boolean;
+  /** Información ampliada de la ficha. */
+  details?: string | null;
+  /** Duraciones a elegir al pedir, separadas por comas (vacío = las de siempre). */
+  durations?: string | null;
+  /** Perfiles máximos a elegir (0 = no se eligen; null = según la sección). */
+  maxProfiles?: number | null;
   order: number;
   active: boolean;
 }
@@ -59,6 +68,25 @@ export interface License {
   image?: string | null;
   price?: string | null;
   features?: string | null;
+  section?: string | null;
+  featured?: boolean;
+  details?: string | null;
+  order: number;
+  active: boolean;
+}
+
+/** Varias plataformas de streaming que se piden juntas. */
+export interface Combo {
+  id: number;
+  name: string;
+  slug: string;
+  description?: string | null;
+  /** Ids de las plataformas, separados por comas. */
+  platformIds: string;
+  price?: string | null;
+  durations?: string | null;
+  maxProfiles?: number | null;
+  featured?: boolean;
   order: number;
   active: boolean;
 }
@@ -68,6 +96,17 @@ export interface Faq {
   question: string;
   answer: string;
   category?: string | null;
+  order: number;
+  active: boolean;
+}
+
+export interface Testimonial {
+  id: number;
+  name: string;
+  role?: string | null;
+  quote: string;
+  rating?: number | null;
+  avatar?: string | null;
   order: number;
   active: boolean;
 }
@@ -135,6 +174,75 @@ export interface MediaFile {
   createdAt: string;
 }
 
+export type ProjectStatus = 'DRAFT' | 'PUBLISHED';
+
+/** Categoría resumida que acompaña a cada proyecto. */
+export type ProjectCategory = Pick<Category, 'id' | 'name' | 'slug' | 'icon'>;
+
+/** Proyecto tal como aparece en listados y tarjetas. */
+export interface ProjectSummary {
+  id: number;
+  title: string;
+  slug: string;
+  client?: string | null;
+  year?: string | null;
+  summary?: string | null;
+  coverImage?: string | null;
+  tags?: string | null;
+  featured: boolean;
+  publishedAt?: string | null;
+  updatedAt: string;
+  category?: ProjectCategory | null;
+}
+
+/** Caso de estudio completo. */
+export interface Project extends ProjectSummary {
+  challenge?: string | null;
+  solution?: string | null;
+  results?: string | null;
+  gallery?: string | null;
+  url?: string | null;
+  status: ProjectStatus;
+  order: number;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  categoryId?: number | null;
+}
+
+export interface ProjectLink {
+  slug: string;
+  title: string;
+}
+
+/** Artículo del blog tal como aparece en el listado. */
+export interface PostSummary {
+  id: number;
+  title: string;
+  slug: string;
+  excerpt?: string | null;
+  coverImage?: string | null;
+  tags?: string | null;
+  publishedAt?: string | null;
+  updatedAt: string;
+  /** Lo calcula la API en el sitio público; en el panel se calcula al vuelo. */
+  readingMinutes?: number;
+  category?: ProjectCategory | null;
+}
+
+/** Artículo completo. */
+export interface Post extends PostSummary {
+  content?: string | null;
+  status: ProjectStatus;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  categoryId?: number | null;
+}
+
+export interface PostLink {
+  slug: string;
+  title: string;
+}
+
 export interface SiteContent {
   heroSlides: HeroSlide[];
   categories: Category[];
@@ -147,5 +255,10 @@ export interface SiteContent {
   logos: Logo[];
   socialLinks: SocialLink[];
   contactInfo: ContactInfo[];
+  projects: ProjectSummary[];
+  /** Hay artículos publicados en el blog (si no, el menú no lo enlaza). */
+  hasPosts?: boolean;
+  testimonials: Testimonial[];
+  combos?: Combo[];
   settings: Record<string, string>;
 }

@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { api, clearToken, getToken, setToken } from './client';
+import { api, forgetLegacyToken } from './client';
 
 interface AdminUser {
   id: number;
@@ -26,26 +26,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    const token = getToken();
-    if (!token) {
-      setLoading(false);
-      return;
-    }
+    forgetLegacyToken();
+    // La cookie de sesión es httpOnly: se pregunta a la API si sigue válida.
     api
       .me()
       .then((res) => setUser(res.user))
-      .catch(() => clearToken())
+      .catch(() => setUser(null))
       .finally(() => setLoading(false));
   }, []);
 
   const login = async (email: string, password: string) => {
     const res = await api.login(email, password);
-    setToken(res.token);
     setUser(res.user);
   };
 
   const logout = () => {
-    clearToken();
+    api.logout().catch(() => undefined);
     setUser(null);
     router.push('/admin/login');
   };

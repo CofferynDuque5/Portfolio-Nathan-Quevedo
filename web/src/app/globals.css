@@ -3,14 +3,8 @@
 @tailwind utilities;
 
 :root {
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --background: 255 255 255;
-  --foreground: 15 23 42;
-}
-
-.dark {
-  --background: 9 9 20;
-  --foreground: 226 232 240;
+  --font-sans: 'Figtree', system-ui, sans-serif;
+  --font-display: 'Unbounded', var(--font-sans);
 }
 
 @layer base {
@@ -18,15 +12,28 @@
     @apply border-slate-200 dark:border-white/10;
   }
   body {
-    @apply bg-white text-slate-900 antialiased dark:bg-[#09090f] dark:text-slate-100;
-    font-feature-settings: 'cv11', 'ss01';
+    @apply bg-paper text-ink antialiased dark:bg-ink-deep dark:text-slate-100;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h3 {
+    letter-spacing: -0.01em;
   }
   ::selection {
-    @apply bg-brand-500/30;
+    @apply bg-signal/40 text-ink;
   }
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
+  }
+  /* Marco de foco azul acero, como la selección de un control remoto. */
+  :focus-visible {
+    @apply outline-none ring-[3px] ring-brand-500 dark:ring-brand-300 ring-offset-2 ring-offset-paper dark:ring-offset-ink-deep;
   }
 }
 
@@ -35,36 +42,57 @@
     @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
   }
 
-  /* Glassmorphism ligero */
   .glass {
-    @apply bg-white/70 backdrop-blur-xl dark:bg-white/5;
+    @apply bg-paper/85 backdrop-blur-xl dark:bg-ink-deep/85;
   }
 
   .card {
-    @apply rounded-3xl border border-slate-200/70 bg-white p-6 shadow-soft transition
-           hover:-translate-y-1 hover:shadow-lg dark:border-white/10 dark:bg-white/[0.03];
+    @apply rounded-[1.25rem] border border-slate-200 bg-white p-6 transition-colors
+           hover:border-ink/40 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/30;
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm
-           font-semibold transition focus:outline-none focus-visible:ring-2
-           focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm
+           font-semibold transition focus:outline-none focus-visible:ring-[3px]
+           focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-brand-300 disabled:opacity-60;
   }
   .btn-primary {
-    @apply btn bg-brand-600 text-white shadow-glow hover:bg-brand-700;
+    @apply btn bg-signal text-ink shadow-glow hover:bg-signal-soft active:translate-y-px;
+  }
+  .btn-dark {
+    @apply btn bg-ink text-white hover:bg-ink-soft dark:bg-white dark:text-ink dark:hover:bg-slate-200;
   }
   .btn-ghost {
-    @apply btn border border-slate-300 text-slate-700 hover:bg-slate-100
-           dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/10;
+    @apply btn border border-ink/20 text-ink hover:border-ink hover:bg-white
+           dark:border-white/20 dark:text-slate-100 dark:hover:border-white/60 dark:hover:bg-white/5;
   }
 
   .section-title {
-    @apply text-3xl font-bold tracking-tight sm:text-4xl;
+    @apply text-2xl font-semibold leading-tight sm:text-[2.1rem];
   }
+  /* Rótulo corto sobre un título, con el punto naranja de "en vivo". */
   .eyebrow {
-    @apply inline-flex items-center gap-2 rounded-full border border-brand-500/30
-           bg-brand-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider
-           text-brand-600 dark:text-brand-300;
+    @apply inline-flex items-center gap-2 text-sm font-semibold text-brand-600 dark:text-brand-300;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply h-2 w-2 shrink-0 rounded-full bg-signal ring-2 ring-signal/25;
+  }
+
+  /* Baldosa de marca 16:9 (logotipo sobre el color de la marca). */
+  .tile {
+    @apply relative block aspect-video overflow-hidden rounded-xl bg-white ring-1 ring-ink/10 dark:ring-white/10;
+  }
+  .tile img {
+    @apply h-full w-full object-cover;
+  }
+  a.tile,
+  a .tile {
+    @apply transition-transform duration-200;
+  }
+  a.tile:hover,
+  a:hover .tile {
+    @apply -translate-y-0.5 ring-[3px] ring-signal;
   }
 
   /* Estilos base para inputs del admin */
@@ -79,10 +107,41 @@
   }
 }
 
-/* Grid decorativo de fondo */
-.bg-grid {
-  background-image: radial-gradient(circle at 1px 1px, rgba(99, 102, 241, 0.12) 1px, transparent 0);
-  background-size: 32px 32px;
+/* Líneas de barrido de la pantalla (fondo del panel carbón) */
+.bg-scan {
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px);
+}
+
+/* Aparición al hacer scroll (componente Reveal) */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+  transition-delay: var(--reveal-delay, 0s);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+/* Sin JavaScript, el contenido se ve igualmente */
+@media (scripting: none) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Carrusel continuo (Platforms): la segunda copia solo existe para el bucle */
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+  }
+  .marquee-track {
+    animation: none !important;
+  }
+  .marquee-copy {
+    display: none;
+  }
 }
 
 /* Accesibilidad: respeta la preferencia de movimiento reducido */

@@ -18,14 +18,14 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
 
   if (loading || !user) {
     return (
-      <div className="grid min-h-screen place-items-center bg-slate-50 dark:bg-[#09090f]">
+      <div className="grid min-h-screen place-items-center bg-slate-50 dark:bg-[#0c0e11]">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#09090f]">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0c0e11]">
       {/* Sidebar de escritorio */}
       <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-slate-200 bg-white lg:block dark:border-white/10 dark:bg-slate-950">
         <Sidebar />
@@ -44,7 +44,12 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
       <div className="lg:pl-64">
         {/* Topbar */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/80 px-4 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/80">
-          <button onClick={() => setMobileOpen((v) => !v)} className="grid h-10 w-10 place-items-center rounded-lg lg:hidden">
+          <button
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={mobileOpen}
+            className="grid h-10 w-10 place-items-center rounded-lg lg:hidden"
+          >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
           <div className="flex-1" />

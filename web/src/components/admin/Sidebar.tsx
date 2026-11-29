@@ -1,10 +1,11 @@
 'use client';
 
+import { LogoMark } from '@/components/Logo';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Image as ImageIcon, Inbox, LogOut, ExternalLink } from 'lucide-react';
+import { LayoutDashboard, Image as ImageIcon, Inbox, LogOut, ExternalLink, BarChart3, LayoutGrid } from 'lucide-react';
 import { RESOURCES, RESOURCE_GROUPS } from '@/lib/admin/resources';
-import { Icon } from '@/lib/icon';
+import { Icon } from '@/lib/admin/icon';
 import { useAuth } from '@/lib/admin/auth';
 import { cn } from '@/lib/utils';
 
@@ -34,17 +35,21 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center gap-2 border-b border-slate-200 px-5 dark:border-white/10">
-        <span className="grid h-8 w-8 place-items-center rounded-xl bg-brand-600 text-sm font-bold text-white">N</span>
+        <LogoMark className="h-8 w-8" ring />
         <span className="font-bold">Panel Admin</span>
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-        {link('/admin', 'Dashboard', <LayoutDashboard size={18} />)}
+        {link('/admin', 'Resumen', <LayoutDashboard size={18} />)}
+        {link('/admin/analytics', 'Tráfico y resultados', <BarChart3 size={18} />)}
+        {link('/admin/catalogo', 'Gestionar catálogo', <LayoutGrid size={18} />)}
         {link('/admin/media', 'Multimedia', <ImageIcon size={18} />)}
         {link('/admin/messages', 'Mensajes', <Inbox size={18} />)}
 
         {RESOURCE_GROUPS.map((group) => {
-          const items = Object.values(RESOURCES).filter((r) => r.group === group);
+          const items = Object.values(RESOURCES).filter(
+            (r) => r.group === group && (!r.adminOnly || user?.role === 'ADMIN')
+          );
           if (!items.length) return null;
           return (
             <div key={group} className="pt-4">

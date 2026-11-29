@@ -7,6 +7,7 @@ import { env } from '../config/env';
 import { asyncHandler } from '../utils/asyncHandler';
 import { AuthRequest } from '../middleware/auth';
 import { HttpError } from '../middleware/error';
+import { clearSessionCookie, setSessionCookie } from '../lib/session';
 
 const loginSchema = z.object({
   email: z.string().email('Correo inválido.'),
@@ -17,7 +18,7 @@ const loginSchema = z.object({
 export const login = asyncHandler(async (req: Request, res: Response) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) {
-    throw new HttpError(400, parsed.error.errors[0]?.message ?? 'Datos inválidos.');
+    throw new HttpError(400, parsed.error.issues[0]?.message ?? 'Datos inválidos.');
   }
   const { email, password } = parsed.data;
 
@@ -34,14 +35,22 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
   const token = jwt.sign(
     { id: user.id, email: user.email, role: user.role },
     env.jwtSecret,
-    { expiresIn: env.jwtExpiresIn } as jwt.SignOptions
+    { algorithm: 'HS256', expiresIn: env.jwtExpiresIn } as jwt.SignOptions
   );
 
+  // El panel usa la cookie httpOnly; el token en la respuesta queda para scripts y pruebas.
+  setSessionCookie(req, res, token, env.jwtExpiresIn);
   res.json({
     token,
     user: { id: user.id, name: user.name, email: user.email, role: user.role },
   });
 });
+
+/** POST /api/auth/logout — borra la cookie de sesión. */
+export const logout = (req: Request, res: Response) => {
+  clearSessionCookie(req, res);
+  res.json({ success: true });
+};
 
 /** GET /api/auth/me */
 export const me = asyncHandler(async (req: AuthRequest, res: Response) => {
@@ -61,7 +70,7 @@ const changePasswordSchema = z.object({
 export const changePassword = asyncHandler(async (req: AuthRequest, res: Response) => {
   const parsed = changePasswordSchema.safeParse(req.body);
   if (!parsed.success) {
-    throw new HttpError(400, parsed.error.errors[0]?.message ?? 'Datos inválidos.');
+    throw new HttpError(400, parsed.error.issues[0]?.message ?? 'Datos inválidos.');
   }
   const user = await prisma.user.findUnique({ where: { id: req.user!.id } });
   if (!user) throw new HttpError(404, 'Usuario no encontrado.');

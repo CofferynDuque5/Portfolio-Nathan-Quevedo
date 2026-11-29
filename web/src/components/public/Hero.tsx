@@ -1,86 +1,128 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { ArrowRight, ShieldCheck, Zap, BadgeCheck } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { HeroSlide } from '@/lib/types';
+import { useI18n } from '@/i18n/client';
+import { sectionLink } from '@/lib/utils';
+import { tileSrcSet } from '@/lib/tileImage';
 
-export default function Hero({ slides, tagline }: { slides: HeroSlide[]; tagline?: string }) {
+/** Una app de la pantalla del inicio: abre WhatsApp con el pedido ya escrito. */
+export type HeroTile = { name: string; image: string; href: string; label: string };
+/** Cifra destacada bajo los botones (se edita en Configuración general). */
+export type HeroStat = { value: string; label: string };
+
+/**
+ * Inicio: a la izquierda el mensaje; a la derecha una "pantalla de televisor"
+ * con las apps que activo. El marco naranja de selección va recorriendo las
+ * baldosas (único movimiento automático de la página).
+ */
+export default function Hero({
+  slides,
+  tagline,
+  tiles = [],
+  stats = [],
+}: {
+  slides: HeroSlide[];
+  tagline?: string;
+  tiles?: HeroTile[];
+  stats?: HeroStat[];
+}) {
+  const { t, href } = useI18n();
   const slide = slides[0];
   if (!slide) return null;
+  const shown = tiles.slice(0, 9);
 
   return (
-    <section id="top" className="relative overflow-hidden pt-28 pb-20 sm:pt-36 sm:pb-28">
-      {/* Fondo decorativo */}
-      <div className="bg-grid absolute inset-0 -z-10 opacity-60" />
-      <div className="absolute left-1/2 top-0 -z-10 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-brand-500/20 blur-[120px]" />
+    <section id="top" className="bg-scan relative isolate overflow-hidden bg-ink pb-14 pt-28 text-white sm:pb-20 sm:pt-36">
+      {/* Luz de fondo: azul acero arriba a la derecha y naranja abajo a la izquierda. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(45%_55%_at_85%_30%,rgba(58,106,165,0.35),transparent_70%),radial-gradient(35%_45%_at_5%_90%,rgba(255,122,26,0.14),transparent_70%)]"
+      />
+      <div className="container-x grid min-w-0 grid-cols-1 items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+        <div className="min-w-0 max-w-xl">
+          <span className="eyebrow animate-fade-in-up text-steel dark:text-steel">{tagline || t.hero.badge}</span>
 
-      <div className="container-x">
-        <div className="mx-auto max-w-3xl text-center">
-          <motion.span
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="eyebrow"
-          >
-            <BadgeCheck size={14} /> {tagline || 'Servicios digitales premium'}
-          </motion.span>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.05 }}
-            className="mt-6 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-6xl"
-          >
-            {slide.title}{' '}
-            {slide.highlight && (
-              <span className="bg-gradient-to-r from-brand-500 to-fuchsia-500 bg-clip-text text-transparent">
-                {slide.highlight}
-              </span>
-            )}
-          </motion.h1>
+          <h1 className="animate-rise mt-5 text-[2.2rem] font-semibold leading-[1.06] text-white sm:text-[2.9rem] lg:text-[3.3rem]">
+            {slide.title}
+            {slide.highlight ? ` ${slide.highlight}` : ''}
+          </h1>
 
           {slide.subtitle && (
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.15 }}
-              className="mx-auto mt-6 max-w-2xl text-lg text-slate-600 dark:text-slate-300"
-            >
-              {slide.subtitle}
-            </motion.p>
+            <p className="mt-6 max-w-lg text-lg leading-relaxed text-slate-300">{slide.subtitle}</p>
           )}
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.25 }}
-            className="mt-9 flex flex-wrap items-center justify-center gap-3"
-          >
-            <a href={slide.ctaLink || '#contacto'} className="btn-primary">
-              {slide.ctaText || 'Contactar'} <ArrowRight size={16} />
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <a href={href(sectionLink(slide.ctaLink || '#contacto'))} className="btn-primary">
+              {slide.ctaText || t.common.contact}
             </a>
-            <a href="#servicios" className="btn-ghost">
-              Ver servicios
+            <a href={href('/servicios')} className="btn-ghost border-white/25 text-white hover:border-white/70 hover:bg-white/5">
+              {t.common.seeServices}
             </a>
-          </motion.div>
+          </div>
 
-          <motion.ul
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm text-slate-500 dark:text-slate-400"
-          >
-            <li className="flex items-center gap-2">
-              <ShieldCheck size={16} className="text-brand-500" /> Licencias 100% originales
-            </li>
-            <li className="flex items-center gap-2">
-              <Zap size={16} className="text-brand-500" /> Activación rápida
-            </li>
-            <li className="flex items-center gap-2">
-              <BadgeCheck size={16} className="text-brand-500" /> Soporte garantizado
-            </li>
-          </motion.ul>
+          {stats.length > 0 && (
+            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-white/10 pt-6">
+              {stats.map((st) => (
+                <div key={st.label} className="flex flex-col">
+                  <dt className="order-2 mt-1 text-xs text-slate-400 sm:text-sm">{st.label}</dt>
+                  <dd className="font-display text-xl font-semibold text-white sm:text-2xl">{st.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
+          {/* En el móvil, las apps se ven enseguida: una fila que se desliza. */}
+          {shown.length > 0 && (
+            <ul className="-mx-5 mt-9 flex snap-x gap-3 overflow-x-auto px-5 pb-2 md:hidden" aria-label={t.hero.screenTitle}>
+              {shown.map((tile, i) => (
+                <li key={tile.name} className="w-40 shrink-0 snap-start">
+                  <a href={tile.href} target="_blank" rel="noopener noreferrer" aria-label={tile.label} className="tile ring-white/10">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={tile.image} {...tileSrcSet(tile.image, '160px')} alt="" width={640} height={360} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
+
+        {shown.length > 0 && (
+          <div className="relative mx-auto hidden w-full max-w-[34rem] md:block lg:max-w-none">
+            {/* Pantalla */}
+            <div className="rounded-[1.75rem] bg-ink-soft p-3 shadow-screen ring-1 ring-white/10 sm:p-5">
+              <div className="flex items-center justify-between px-1 pb-3 text-xs text-slate-300 sm:pb-4 sm:text-sm">
+                <span className="font-display font-medium text-white">{t.hero.screenTitle}</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <MessageCircle size={14} className="text-signal" /> {t.hero.screenHint}
+                </span>
+              </div>
+              <ul className="grid grid-cols-3 gap-2 sm:gap-3">
+                {shown.map((tile, i) => (
+                  <li key={tile.name}>
+                    <a
+                      href={tile.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={tile.label}
+                      className="tile ring-white/10"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={tile.image} {...tileSrcSet(tile.image, '(min-width: 1024px) 190px, 170px')} alt="" width={640} height={360} loading="lazy" decoding="async" />
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0 animate-focus rounded-xl opacity-0 ring-[3px] ring-inset ring-signal"
+                        style={{ animationDelay: `${i * 2}s` }}
+                      />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {/* Pie del televisor */}
+            <div aria-hidden className="mx-auto h-3 w-1/3 rounded-b-xl bg-white/10" />
+          </div>
+        )}
       </div>
     </section>
   );

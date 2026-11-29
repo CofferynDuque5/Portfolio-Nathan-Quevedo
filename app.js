@@ -22,8 +22,14 @@ require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 process.env.NODE_ENV = process.env.NODE_ENV || 'production';
 
+// Clave aleatoria con la que Next.js se identifica ante la API al renderizar
+// (sus peticiones no gastan el límite de peticiones de los visitantes).
+process.env.INTERNAL_API_KEY =
+  process.env.INTERNAL_API_KEY || require('crypto').randomBytes(32).toString('hex');
+
 const express = require('express');
 const next = require('next');
+const { createPageCache } = require('./scripts/page-cache.cjs');
 
 const port = parseInt(process.env.PORT || '3000', 10);
 
@@ -94,17 +100,29 @@ nextApp
 
     const server = express();
 
+    // Caché corta del HTML de las páginas públicas (ver scripts/page-cache.cjs).
+    // Cualquier cambio guardado desde el panel la vacía al momento.
+    const pageCache = createPageCache();
+    server.use('/api/admin', (req, res, nextFn) => {
+      if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+        res.on('finish', () => {
+          if (res.statusCode < 400) pageCache.clear();
+        });
+      }
+      nextFn();
+    });
+
     // 1) API + archivos subidos (/api/*, /uploads/*)
     server.use(createApiServer());
 
     // 2) Todo lo demás lo resuelve Next.js (páginas, panel, assets)
-    server.all('*', (req, res) => handle(req, res));
+    server.all('*', (req, res) => pageCache.serve(req, res, handle));
 
     // 3) Manejo de errores final (para errores propagados por la API)
     server.use(errorHandler);
 
     server.listen(port, () => {
-      console.log(`\n🚀 Portfolio Nathan Quevedo en línea — puerto ${port} [${process.env.NODE_ENV}]`);
+      console.log(`\n🚀 Catálogo de servicios Nathan Quevedo en línea — puerto ${port} [${process.env.NODE_ENV}]`);
       console.log(`   Sitio:  /            (Next.js)`);
       console.log(`   API:    /api/health  (Express)`);
     });
