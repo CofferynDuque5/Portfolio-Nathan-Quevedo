@@ -7,6 +7,7 @@ import { getI18n } from '@/i18n';
 import Markdown from './blog/Markdown';
 import OrderForm from './OrderForm';
 import { AppTileCard, COVER, isSection, STREAMING_STORE_URL, type CatalogSection } from './Catalog';
+import { tileSrcSet } from '@/lib/tileImage';
 
 type I18n = Awaited<ReturnType<typeof getI18n>>;
 
@@ -49,7 +50,7 @@ function Showcase({ section, images, featured, featuredLabel }: { section: Catal
         <span className="w-full max-w-md overflow-hidden rounded-2xl shadow-screen ring-1 ring-white/15">
           {images[0] && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={images[0]} alt="" width={640} height={360} className="block aspect-video w-full object-cover" />
+            <img src={images[0]} {...tileSrcSet(images[0], '(min-width: 1024px) 560px, 100vw')} alt="" width={640} height={360} className="block aspect-video w-full object-cover" />
           )}
         </span>
       ) : (
@@ -65,7 +66,7 @@ function Showcase({ section, images, featured, featuredLabel }: { section: Catal
                 style={{ transform: `translate(calc(-50% + ${x}%), calc(-50% + ${Math.abs(r)}%)) rotate(${r}deg)`, zIndex: n }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt="" width={640} height={360} className="block aspect-video w-full object-cover" />
+                <img src={src} {...tileSrcSet(src, '(min-width: 1024px) 280px, 50vw')} alt="" width={640} height={360} className="block aspect-video w-full object-cover" />
               </span>
             );
           })}
@@ -292,7 +293,7 @@ export async function ComboView({ combo, platforms, whatsapp }: { combo: Combo; 
                     <span className="tile">
                       {p.logo && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={p.logo} alt="" width={640} height={360} loading="lazy" />
+                        <img src={p.logo} {...tileSrcSet(p.logo, '(min-width: 640px) 160px, 45vw')} alt="" width={640} height={360} loading="lazy" />
                       )}
                     </span>
                     <span className="mt-1.5 block text-sm font-semibold hover:underline">{p.name}</span>

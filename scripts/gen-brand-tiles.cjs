@@ -103,6 +103,7 @@ async function main() {
       .toFile(path.join(OUT, `${key}.webp`));
   }
   console.log(`✓ ${tiles.length} baldosas en ${path.relative(process.cwd(), OUT)}`);
+  await require('./gen-tile-thumbs.cjs')();
 }
 
 main().catch((e) => {

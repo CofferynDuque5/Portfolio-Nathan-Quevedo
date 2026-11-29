@@ -46,9 +46,10 @@ export default async function HomePage() {
       .filter((p) => p.logo)
       .slice(0, 6)
       .map((p) => ({ name: p.name, image: p.logo!, href: waLink(s.whatsapp, t.whatsapp.platform(p.name)), label: t.platforms.order(p.name) })),
-    // Una licencia por marca (Office 2021 y Microsoft 365 llevan el mismo logotipo).
+    // Una licencia por marca: "Microsoft Office 2021" y "Office 365" llevan el
+    // mismo logotipo, así que cuentan como una sola.
     ...content.licenses
-      .filter((l, i, all) => l.image && all.findIndex((o) => o.name.split(' ')[0] === l.name.split(' ')[0]) === i)
+      .filter((l, i, all) => l.image && all.findIndex((o) => licenseBrand(o.name) === licenseBrand(l.name)) === i)
       .slice(0, 3)
       .map((l) => ({ name: l.name, image: l.image!, href: waLink(s.whatsapp, t.whatsapp.license(l.name)), label: t.platforms.order(l.name) })),
   ];
@@ -94,4 +95,11 @@ export default async function HomePage() {
       <FloatingWhatsApp phone={s.whatsapp} />
     </>
   );
+}
+
+/** Marca de una licencia para no repetir logotipos en la portada. */
+function licenseBrand(name: string): string {
+  const n = name.toLowerCase();
+  if (/\boffice\b|microsoft 365/.test(n)) return 'office';
+  return n.split(/\s+/)[0] ?? n;
 }

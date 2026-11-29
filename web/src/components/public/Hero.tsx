@@ -4,6 +4,7 @@ import { MessageCircle } from 'lucide-react';
 import { HeroSlide } from '@/lib/types';
 import { useI18n } from '@/i18n/client';
 import { sectionLink } from '@/lib/utils';
+import { tileSrcSet } from '@/lib/tileImage';
 
 /** Una app de la pantalla del inicio: abre WhatsApp con el pedido ya escrito. */
 export type HeroTile = { name: string; image: string; href: string; label: string };
@@ -74,11 +75,11 @@ export default function Hero({
           {/* En el móvil, las apps se ven enseguida: una fila que se desliza. */}
           {shown.length > 0 && (
             <ul className="-mx-5 mt-9 flex snap-x gap-3 overflow-x-auto px-5 pb-2 md:hidden" aria-label={t.hero.screenTitle}>
-              {shown.map((tile) => (
+              {shown.map((tile, i) => (
                 <li key={tile.name} className="w-40 shrink-0 snap-start">
                   <a href={tile.href} target="_blank" rel="noopener noreferrer" aria-label={tile.label} className="tile ring-white/10">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={tile.image} alt="" width={640} height={360} decoding="async" />
+                    <img src={tile.image} {...tileSrcSet(tile.image, '160px')} alt="" width={640} height={360} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
                   </a>
                 </li>
               ))}
@@ -107,7 +108,7 @@ export default function Hero({
                       className="tile ring-white/10"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={tile.image} alt="" width={640} height={360} decoding="async" />
+                      <img src={tile.image} {...tileSrcSet(tile.image, '(min-width: 1024px) 190px, 170px')} alt="" width={640} height={360} loading="lazy" decoding="async" />
                       <span
                         aria-hidden
                         className="pointer-events-none absolute inset-0 animate-focus rounded-xl opacity-0 ring-[3px] ring-inset ring-signal"

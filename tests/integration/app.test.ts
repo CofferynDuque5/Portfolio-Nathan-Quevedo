@@ -761,6 +761,11 @@ describe('app completa', { skip: TEST_DB_URL ? false : 'define TEST_DATABASE_URL
       }
     });
 
+    test('el optimizador de imágenes no sirve como proxy de dominios ajenos', async () => {
+      const res = await fetch(`${app.base}/_next/image?url=${encodeURIComponent('https://example.com/x.png')}&w=64&q=75`);
+      assert.equal(res.status, 400);
+    });
+
     test('el healthcheck comprueba también la base de datos', async () => {
       const res = await fetch(`${app.base}/api/health`);
       assert.equal(res.status, 200);

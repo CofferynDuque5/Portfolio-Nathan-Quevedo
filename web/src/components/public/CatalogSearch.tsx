@@ -5,6 +5,7 @@ import { MessageCircle, Play, Search, X } from 'lucide-react';
 import { matchesSearch } from '@/lib/order';
 import { track } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
+import { tileSrcSet } from '@/lib/tileImage';
 
 export interface SearchItem {
   key: string;
@@ -130,7 +131,7 @@ export default function CatalogSearch({
                     <a href={i.href} className="tile block transition hover:-translate-y-0.5">
                       {i.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={i.image} alt="" width={640} height={360} loading="lazy" decoding="async" />
+                        <img src={i.image} {...tileSrcSet(i.image, '(min-width: 640px) 200px, 45vw')} alt="" width={640} height={360} loading="lazy" decoding="async" />
                       ) : (
                         <span className="grid h-full place-items-center bg-ink-soft text-white">
                           <Play size={28} />

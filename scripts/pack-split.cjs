@@ -167,6 +167,7 @@ copy('web/public', path.join(web, 'public'), (src) => {
 });
 copy('web/next.config.mjs', path.join(web, 'next.config.mjs'));
 copy('deploy/web/app.js', path.join(web, 'app.js'));
+copy('scripts/page-cache.cjs', path.join(web, 'page-cache.cjs'));
 copy('deploy/web/DEPLOY.md', path.join(web, 'DEPLOY.md'));
 fs.writeFileSync(
   path.join(web, 'package.json'),

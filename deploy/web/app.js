@@ -22,6 +22,10 @@ const next = require('next');
 const port = parseInt(process.env.PORT || '3000', 10);
 const app = next({ dev: false, dir: __dirname });
 const handle = app.getRequestHandler();
+// Caché corta del HTML público (PAGE_CACHE_SECONDS, por defecto 10 s; 0 la desactiva).
+// Con la API en otro proceso, los cambios del panel tardan como mucho esos segundos en verse.
+const { createPageCache } = require('./page-cache.cjs');
+const pageCache = createPageCache();
 
 if (!process.env.API_URL) {
   console.warn('⚠️  Falta API_URL en el .env: el sitio no podrá leer el contenido de la API.');
@@ -30,7 +34,7 @@ if (!process.env.API_URL) {
 app
   .prepare()
   .then(() => {
-    http.createServer((req, res) => handle(req, res)).listen(port, () => {
+    http.createServer((req, res) => pageCache.serve(req, res, handle)).listen(port, () => {
       console.log(`\n🚀 Sitio del catálogo de servicios en línea — puerto ${port} [${process.env.NODE_ENV}]`);
       console.log(`   API: ${process.env.API_URL || '(sin configurar)'}`);
     });

@@ -39,10 +39,9 @@ const nextConfig = {
   compress: true,
   images: {
     formats: ['image/avif', 'image/webp'],
-    remotePatterns: [
-      { protocol: 'http', hostname: 'localhost' },
-      { protocol: 'https', hostname: '**' },
-    ],
+    // El sitio no usa next/image con URLs externas: sin dominios remotos
+    // permitidos, /_next/image no puede usarse como proxy de imágenes ajenas.
+    remotePatterns: [],
   },
   // Solo en modo "dos procesos" (API en otro dominio/puerto) redirigimos
   // /uploads a la API. En modo "un solo proceso" Express ya sirve /uploads

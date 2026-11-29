@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
+import { tileSrcSet } from '../../web/src/lib/tileImage';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const brands = require('../../scripts/brands.cjs');
@@ -170,4 +171,21 @@ test('TV Mágico se quita del catálogo, de sus traducciones y de los combos', a
   assert.deepEqual(translations.map((t) => t.recordId), [1]);
   assert.equal(combos[0].platformIds, '1,2');
   assert.equal(await brands.removePlatforms(prisma, () => {}), 0, 'una segunda vez no hace nada');
+});
+
+test('cada baldosa tiene su versión de 320 px para el srcset', () => {
+  const dir = path.join(publicDir, 'brands/tiles');
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.webp'))) {
+    assert.ok(existsSync(path.join(dir, '320', f)), `falta brands/tiles/320/${f}`);
+  }
+});
+
+test('srcset solo para baldosas propias, nunca para subidas ni URLs externas', () => {
+  assert.deepEqual(tileSrcSet('/brands/tiles/netflix.webp', '160px'), {
+    srcSet: '/brands/tiles/320/netflix.webp 320w, /brands/tiles/netflix.webp 640w',
+    sizes: '160px',
+  });
+  assert.deepEqual(tileSrcSet('/uploads/general/x.webp', '160px'), {});
+  assert.deepEqual(tileSrcSet('https://cdn.example.com/brands/tiles/x.webp', '160px'), {});
+  assert.deepEqual(tileSrcSet(null, '160px'), {});
 });

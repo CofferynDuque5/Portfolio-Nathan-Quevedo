@@ -3,6 +3,7 @@ import { Combo, License, Platform } from '@/lib/types';
 import { cn, waLink } from '@/lib/utils';
 import { getI18n, getT } from '@/i18n';
 import CatalogSearch, { type SearchItem } from './CatalogSearch';
+import { tileSrcSet } from '@/lib/tileImage';
 
 type Dict = Awaited<ReturnType<typeof getT>>;
 
@@ -81,7 +82,7 @@ function SectionCover({
             )}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={src} alt="" width={640} height={360} loading="lazy" decoding="async" className="block aspect-video w-full object-cover" />
+            <img src={src} {...tileSrcSet(src, '(min-width: 640px) 200px, 45vw')} alt="" width={640} height={360} loading="lazy" decoding="async" className="block aspect-video w-full object-cover" />
           </span>
         ))}
       </div>
@@ -146,7 +147,7 @@ function TileImage({ image, dark }: { image?: string | null; dark?: boolean }) {
     <span className={`tile ${dark ? 'ring-white/10' : ''}`}>
       {image ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={image} alt="" width={640} height={360} loading="lazy" decoding="async" />
+        <img src={image} {...tileSrcSet(image, '(min-width: 640px) 200px, 42vw')} alt="" width={640} height={360} loading="lazy" decoding="async" />
       ) : (
         <span className="grid h-full place-items-center bg-ink-soft text-white">
           <Play size={28} />
@@ -266,7 +267,7 @@ function ComboCard({ combo, platforms, href, dark, t }: { combo: Combo; platform
         {logos.map((src, n) => (
           <span key={src} className="w-24 overflow-hidden rounded-lg shadow-screen ring-2 ring-ink-deep" style={{ zIndex: 10 - n }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={src} alt="" width={640} height={360} loading="lazy" className="block aspect-video w-full object-cover" />
+            <img src={src} {...tileSrcSet(src, '96px')} alt="" width={640} height={360} loading="lazy" className="block aspect-video w-full object-cover" />
           </span>
         ))}
       </span>
