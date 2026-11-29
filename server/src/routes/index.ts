@@ -27,6 +27,7 @@ const loginLimiter = rateLimit({
 });
 
 router.post('/auth/login', loginLimiter, auth.login);
+router.post('/auth/logout', auth.logout);
 router.get('/auth/me', requireAuth, auth.me);
 router.post('/auth/change-password', requireAuth, auth.changePassword);
 

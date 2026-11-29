@@ -2,22 +2,33 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 import { prisma } from '../lib/prisma';
+import { CSRF_HEADER, CSRF_VALUE, SESSION_COOKIE, readCookie } from '../lib/session';
+
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 export interface AuthRequest extends Request {
   user?: { id: number; email: string; role: string };
 }
 
 /**
- * Verifica el JWT del header Authorization: Bearer <token> y que el usuario
+ * Verifica el JWT (cabecera Authorization: Bearer <token> o cookie de sesión
+ * httpOnly del panel, ver lib/session.ts) y que el usuario
  * siga existiendo y activo. El rol se toma de la base de datos, no del token,
  * para que desactivar o degradar a alguien surta efecto al momento.
  */
 export async function requireAuth(req: AuthRequest, res: Response, next: NextFunction) {
   const header = req.headers.authorization;
-  if (!header || !header.startsWith('Bearer ')) {
+  let token: string | null = header?.startsWith('Bearer ') ? header.slice(7) : null;
+  if (!token) {
+    token = readCookie(req, SESSION_COOKIE);
+    // Con la cookie, lo que cambia datos debe llevar la cabecera propia del panel (CSRF).
+    if (token && !SAFE_METHODS.has(req.method) && req.headers[CSRF_HEADER] !== CSRF_VALUE) {
+      return res.status(403).json({ error: 'Petición no permitida.' });
+    }
+  }
+  if (!token) {
     return res.status(401).json({ error: 'No autorizado. Token requerido.' });
   }
-  const token = header.slice(7);
   let payload: { id: number };
   try {
     payload = jwt.verify(token, env.jwtSecret, { algorithms: ['HS256'] }) as { id: number };

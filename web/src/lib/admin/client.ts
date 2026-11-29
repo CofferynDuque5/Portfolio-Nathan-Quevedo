@@ -1,16 +1,21 @@
 import { API_URL } from '@/lib/api';
 
-const TOKEN_KEY = 'nq_admin_token';
+/**
+ * La sesión del panel vive en una cookie httpOnly que pone la API al iniciar
+ * sesión: el código de la página no puede leerla (ni un script inyectado).
+ * Antes el token se guardaba en localStorage; se borra si quedó de entonces.
+ */
+const LEGACY_TOKEN_KEY = 'nq_admin_token';
 
-export function getToken(): string | null {
-  if (typeof window === 'undefined') return null;
-  return localStorage.getItem(TOKEN_KEY);
-}
-export function setToken(token: string) {
-  localStorage.setItem(TOKEN_KEY, token);
-}
-export function clearToken() {
-  localStorage.removeItem(TOKEN_KEY);
+/** Cabecera que la API exige, junto con la cookie, en todo lo que cambia datos. */
+const PANEL_HEADERS = { 'X-Requested-With': 'nq-admin' };
+
+export function forgetLegacyToken() {
+  try {
+    if (typeof window !== 'undefined') localStorage.removeItem(LEGACY_TOKEN_KEY);
+  } catch {
+    /* almacenamiento bloqueado: no hay nada que borrar */
+  }
 }
 
 export interface AnalyticsRow {
@@ -61,19 +66,18 @@ interface ListParams {
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const token = getToken();
   const res = await fetch(`${API_URL}/api${path}`, {
     ...options,
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...PANEL_HEADERS,
       ...(options.headers || {}),
     },
   });
   // Un 401 al iniciar sesión es "credenciales incorrectas", no una sesión caducada:
   // se deja pasar para mostrar el mensaje real de la API.
-  if (res.status === 401 && path !== '/auth/login') {
-    clearToken();
+  if (res.status === 401 && path !== '/auth/login' && path !== '/auth/me') {
     if (typeof window !== 'undefined' && !window.location.pathname.endsWith('/login')) {
       window.location.href = '/admin/login';
     }
@@ -92,6 +96,7 @@ export const api = {
       body: JSON.stringify({ email, password }),
     }),
   me: () => request<{ user: any }>('/auth/me'),
+  logout: () => request<{ success: boolean }>('/auth/logout', { method: 'POST' }),
   stats: () =>
     request<{
       counts: Record<string, number>;
@@ -148,13 +153,13 @@ export const api = {
 
   // --- Media ---
   upload: async (files: FileList | File[], folder = 'general') => {
-    const token = getToken();
     const fd = new FormData();
     Array.from(files).forEach((f) => fd.append('files', f));
     fd.append('folder', folder);
     const res = await fetch(`${API_URL}/api/admin/upload`, {
       method: 'POST',
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      credentials: 'include',
+      headers: PANEL_HEADERS,
       body: fd,
     });
     const data = await res.json().catch(() => ({}));

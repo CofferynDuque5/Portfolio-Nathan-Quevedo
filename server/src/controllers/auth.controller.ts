@@ -7,6 +7,7 @@ import { env } from '../config/env';
 import { asyncHandler } from '../utils/asyncHandler';
 import { AuthRequest } from '../middleware/auth';
 import { HttpError } from '../middleware/error';
+import { clearSessionCookie, setSessionCookie } from '../lib/session';
 
 const loginSchema = z.object({
   email: z.string().email('Correo inválido.'),
@@ -37,11 +38,19 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
     { algorithm: 'HS256', expiresIn: env.jwtExpiresIn } as jwt.SignOptions
   );
 
+  // El panel usa la cookie httpOnly; el token en la respuesta queda para scripts y pruebas.
+  setSessionCookie(req, res, token, env.jwtExpiresIn);
   res.json({
     token,
     user: { id: user.id, name: user.name, email: user.email, role: user.role },
   });
 });
+
+/** POST /api/auth/logout — borra la cookie de sesión. */
+export const logout = (req: Request, res: Response) => {
+  clearSessionCookie(req, res);
+  res.json({ success: true });
+};
 
 /** GET /api/auth/me */
 export const me = asyncHandler(async (req: AuthRequest, res: Response) => {

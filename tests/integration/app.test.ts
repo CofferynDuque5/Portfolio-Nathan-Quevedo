@@ -766,6 +766,35 @@ describe('app completa', { skip: TEST_DB_URL ? false : 'define TEST_DATABASE_URL
       assert.equal(res.status, 400);
     });
 
+    test('la sesión del panel va en una cookie httpOnly y lo que cambia datos exige la cabecera del panel', async () => {
+      const login = await fetch(`${app.base}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'User-Agent': UA },
+        body: json(ADMIN),
+      });
+      assert.equal(login.status, 200);
+      const setCookie = login.headers.get('set-cookie') ?? '';
+      assert.match(setCookie, /^nq_session=/);
+      assert.match(setCookie, /HttpOnly/i);
+      assert.match(setCookie, /SameSite=Strict/i);
+      assert.match(setCookie, /Path=\/api/);
+      const cookie = setCookie.split(';')[0];
+
+      const me = await fetch(`${app.base}/api/auth/me`, { headers: { Cookie: cookie } });
+      assert.equal(me.status, 200);
+
+      // Sin la cabecera propia del panel, la cookie no basta para cambiar datos (CSRF).
+      const body = json({ title: 'csrf', slug: 'csrf-prueba' });
+      const forged = await fetch(`${app.base}/api/admin/faqs`, { method: 'POST', headers: { Cookie: cookie, 'Content-Type': 'application/json' }, body });
+      assert.equal(forged.status, 403);
+      const read = await fetch(`${app.base}/api/admin/faqs`, { headers: { Cookie: cookie } });
+      assert.equal(read.status, 200);
+
+      const out = await fetch(`${app.base}/api/auth/logout`, { method: 'POST', headers: { Cookie: cookie } });
+      assert.equal(out.status, 200);
+      assert.match(out.headers.get('set-cookie') ?? '', /nq_session=;/);
+    });
+
     test('el healthcheck comprueba también la base de datos', async () => {
       const res = await fetch(`${app.base}/api/health`);
       assert.equal(res.status, 200);
