@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 import { DEFAULT_LOCALE, isLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 const size = { width: 1200, height: 630 };
 
 /**

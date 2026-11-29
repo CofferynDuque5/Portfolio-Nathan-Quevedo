@@ -84,7 +84,7 @@ export const uploadFiles = asyncHandler(async (req: AuthRequest, res: Response) 
       // Optimización: redimensiona a un máximo y convierte a webp con calidad 82.
       filename = `${base}.webp`;
       const outputPath = path.join(destDir, filename);
-      let metadata: sharp.Metadata;
+      let metadata: Awaited<ReturnType<ReturnType<typeof sharp>['metadata']>>;
       let optimized: Buffer;
       try {
         const image = sharp(file.buffer).rotate();

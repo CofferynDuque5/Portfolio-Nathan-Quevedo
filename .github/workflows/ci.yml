@@ -48,7 +48,7 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      - name: Compilar API y sitio (tipos y lint incluidos)
+      - name: Compilar API y sitio (tipos incluidos)
         run: npm run build
 
       - name: Tipos de las pruebas

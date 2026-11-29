@@ -29,7 +29,7 @@ la API y la misma `INTERNAL_API_KEY` que la API. No hay que tocar nada.
 
 | Campo | Valor |
 |-------|-------|
-| Node.js version | 20.x (mínimo 18.18) |
+| Node.js version | 20.x o 22.x (mínimo 20.9) |
 | Application mode | Production |
 | Application root | `catalogo-web` |
 | Application URL | `__SITE_HOST__` |

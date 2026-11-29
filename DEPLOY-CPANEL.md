@@ -69,7 +69,7 @@ cPanel → **Setup Node.js App** → **Create Application**:
 
 | Campo | Valor |
 |-------|-------|
-| Node.js version | **20.x** (o la más alta; mínimo 18.18) |
+| Node.js version | **20.x o 22.x** (mínimo 20.9; Next.js 16 y sharp 0.35 no funcionan con Node 18) |
 | Application mode | **Production** |
 | Application root | la carpeta donde está `app.js` |
 | Application URL | tu dominio (`nathanquevedo.nvcorx.com`) |

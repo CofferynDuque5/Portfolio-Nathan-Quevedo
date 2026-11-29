@@ -70,7 +70,7 @@ Portfolio-Nathan-Quevedo/
 
 ### 1. Requisitos
 
-- Node.js **18.18+** (recomendado 20+)
+- Node.js **20.9+** (recomendado 22)
 - MySQL **8+** (o MariaDB compatible)
 
 ### 2. Clonar e instalar

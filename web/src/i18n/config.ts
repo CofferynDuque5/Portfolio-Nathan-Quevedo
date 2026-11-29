@@ -3,7 +3,7 @@
  *
  * El español es el idioma por defecto y no lleva prefijo (/servicios).
  * Los demás idiomas van bajo su prefijo y con rutas traducidas
- * (/en/services). El middleware (src/middleware.ts) reescribe esas rutas a
+ * (/en/services). El proxy (src/proxy.ts, antes middleware) reescribe esas rutas a
  * las páginas reales, que son las mismas para todos los idiomas.
  *
  * Para añadir otro idioma: crea su diccionario (misma forma que `es.ts`),

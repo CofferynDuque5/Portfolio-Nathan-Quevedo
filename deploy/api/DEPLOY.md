@@ -44,7 +44,7 @@ cambies (o cámbiala igual en las dos apps).
 
 | Campo | Valor |
 |-------|-------|
-| Node.js version | 20.x (mínimo 18.18) |
+| Node.js version | 20.x o 22.x (mínimo 20.9) |
 | Application mode | Production |
 | Application root | `catalogo-api` |
 | Application URL | `__API_HOST__` |

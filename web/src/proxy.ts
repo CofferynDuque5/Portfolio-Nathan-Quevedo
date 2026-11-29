@@ -5,11 +5,11 @@ import { DEFAULT_LOCALE, LOCALE_HEADER, localizedPath, parseLocalizedPath } from
  * Rutas de idioma: /en/services -> página /servicios en inglés.
  * La URL visible no cambia; las páginas leen el idioma de la cabecera interna.
  */
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const { locale, basePath, canonical } = parseLocalizedPath(req.nextUrl.pathname);
 
   // Fuera de /en el idioma es siempre el español: se descarta la cabecera
-  // interna si la trae el visitante (solo la puede poner este middleware).
+  // interna si la trae el visitante (solo la puede poner este proxy).
   if (locale === DEFAULT_LOCALE) {
     if (!req.headers.has(LOCALE_HEADER)) return NextResponse.next();
     const headers = new Headers(req.headers);
