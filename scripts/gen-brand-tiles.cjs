@@ -10,7 +10,8 @@
  */
 const fs = require('fs');
 const path = require('path');
-const sharp = require('sharp');
+// sharp es dependencia de la API (server/): se busca allí.
+const sharp = require(require.resolve('sharp', { paths: [require('path').join(__dirname, '../server')] }));
 
 const SRC = path.resolve(__dirname, '../assets/brand-logos');
 const OUT = path.resolve(__dirname, '../web/public/brands/tiles');

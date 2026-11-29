@@ -7,7 +7,8 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const sharp = require('sharp');
+// sharp es dependencia de la API (server/): se busca allí.
+const sharp = require(require.resolve('sharp', { paths: [require('path').join(__dirname, '../server')] }));
 
 const SRC = path.resolve(__dirname, '../web/public/brands/tiles');
 const OUT = path.join(SRC, '320');
