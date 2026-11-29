@@ -40,5 +40,9 @@
   },
   "engines": {
     "node": ">=18.18.0"
+  },
+  "overrides": {
+    "effect": "^3.22.5",
+    "deepmerge-ts": "^8.0.2"
   }
 }

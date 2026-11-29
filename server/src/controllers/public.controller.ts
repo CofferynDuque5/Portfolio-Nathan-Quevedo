@@ -180,7 +180,7 @@ const contactSchema = z.object({
 export const submitContact = asyncHandler(async (req: Request, res: Response) => {
   const parsed = contactSchema.safeParse(req.body);
   if (!parsed.success) {
-    throw new HttpError(400, parsed.error.errors[0]?.message ?? 'Datos inválidos.');
+    throw new HttpError(400, parsed.error.issues[0]?.message ?? 'Datos inválidos.');
   }
   const message = await prisma.contactMessage.create({ data: parsed.data });
   // El aviso por correo va en segundo plano: el visitante no espera al SMTP.

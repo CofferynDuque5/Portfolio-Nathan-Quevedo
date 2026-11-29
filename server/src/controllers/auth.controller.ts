@@ -18,7 +18,7 @@ const loginSchema = z.object({
 export const login = asyncHandler(async (req: Request, res: Response) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) {
-    throw new HttpError(400, parsed.error.errors[0]?.message ?? 'Datos inválidos.');
+    throw new HttpError(400, parsed.error.issues[0]?.message ?? 'Datos inválidos.');
   }
   const { email, password } = parsed.data;
 
@@ -70,7 +70,7 @@ const changePasswordSchema = z.object({
 export const changePassword = asyncHandler(async (req: AuthRequest, res: Response) => {
   const parsed = changePasswordSchema.safeParse(req.body);
   if (!parsed.success) {
-    throw new HttpError(400, parsed.error.errors[0]?.message ?? 'Datos inválidos.');
+    throw new HttpError(400, parsed.error.issues[0]?.message ?? 'Datos inválidos.');
   }
   const user = await prisma.user.findUnique({ where: { id: req.user!.id } });
   if (!user) throw new HttpError(404, 'Usuario no encontrado.');

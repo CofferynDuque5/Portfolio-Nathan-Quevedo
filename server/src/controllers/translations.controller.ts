@@ -34,7 +34,7 @@ export const get = asyncHandler(async (req: AuthRequest, res: Response) => {
 
 const bodySchema = z.object({
   locale: z.string(),
-  values: z.record(z.string().max(20000).nullable()),
+  values: z.record(z.string(), z.string().max(20000).nullable()),
 });
 
 /**
